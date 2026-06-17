@@ -19,6 +19,7 @@ in pkgs.mkShell {
     yarn-berry
     typescript
     typescript-language-server
+    vsce
   ] ++ libs;
 
   LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath libs;

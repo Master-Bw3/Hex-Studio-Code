@@ -1,3 +1,7 @@
+@file:OptIn(ExperimentalDistributionDsl::class)
+
+import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalDistributionDsl
+import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 
 plugins {
@@ -13,16 +17,48 @@ repositories {
 
 kotlin {
     js {
-        nodejs {}
+        browser {}
         binaries.executable()
 
         compilations["main"].packageJson {
-                customField("categories", listOf("Other"))
-                customField("activationEvents", listOf("onCommand:helloworld.helloWorld"))
-                customField("contributes", mapOf("commands" to listOf(mapOf("command" to "helloworld.helloWorld", "title" to "Hello World"))))
-                customField("engines", mapOf("vscode" to "^1.60.0"))
-                customField("displayName", "HelloWorld")
-                customField("description", "My first extension")
+            name = "hex-studio-code"
+            customField("displayName" to "Hex Studio Code")
+            customField("description" to "My first extension")
+
+            customField("categories" to listOf("Other"))
+            customField(
+                "activationEvents" to emptyList<String>()
+            )
+            customField(
+                "contributes" to mapOf(
+                    "commands" to listOf(
+                        mapOf(
+                            "command" to "hex-studio-code.helloWorld",
+                            "title" to "Hello World"
+                        )
+                    ),
+                    "customEditors" to listOf(
+                        mapOf(
+                            "viewType" to "hex-studio-code.hexcasting",
+                            "displayName" to "Hex Grid",
+                            "selector" to listOf(
+                                mapOf("filenamePattern" to "*.hexcasting"),
+                                mapOf("filenamePattern" to "*.hexagon")
+                            ),
+                            "priority" to "option"
+                        )
+                    ),
+                    "views" to mapOf(
+                        "explorer" to listOf(
+                            mapOf(
+                                "id" to "patterns",
+                                "name" to "Patterns"
+                            )
+                        )
+                    )
+                )
+            )
+            customField("engines" to mapOf("vscode" to "^${libs.versions.vscode.get()}"))
         }
     }
 
@@ -36,7 +72,7 @@ kotlin {
             implementation(project(":Libraries"))
 //            implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/react/dist")))
             implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/renderer")))
-
+            implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
     }
 }
@@ -54,6 +90,10 @@ kotlin {
 //    }
 //}
 
+tasks.register("processResources") {
+
+}
+
 tasks.register<Exec>("debugExtension") {
     dependsOn("build")
 
@@ -68,6 +108,20 @@ tasks.register<Exec>("debugExtension") {
             "code",
             "--inspect-extensions=9229",
             "--extensionDevelopmentPath=$path"
+        )
+    }
+}
+
+tasks.register<Exec>("debugBundledExtension") {
+    dependsOn("jsBrowserDevelopmentWebpack")
+    val webpackTask =
+        tasks.named<org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack>("jsBrowserDevelopmentWebpack")
+    val outputDir = webpackTask.flatMap { it.outputDirectory }
+
+    doFirst {
+        val path = outputDir.get().asFile.absolutePath
+        commandLine(
+            "code", "--inspect-extensions=9229", "--extensionDevelopmentPath=$path"
         )
     }
 }
