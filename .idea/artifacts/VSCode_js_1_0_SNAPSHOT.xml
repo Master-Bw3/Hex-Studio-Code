@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="VSCode-js-1.0-SNAPSHOT">
+    <output-path>$PROJECT_DIR$/Libraries/VSCode/build/libs</output-path>
+    <root id="archive" name="VSCode-js-1.0-SNAPSHOT.jar">
+      <element id="module-output" name="kjs-vs-code-extension.Libraries.VSCode.jsMain" />
+    </root>
+  </artifact>
+</component>

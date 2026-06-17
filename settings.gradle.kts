@@ -38,3 +38,4 @@ rootProject.name = "kjs-vs-code-extension"
 include(":Extension")
 include(":Libraries:HexTools")
 include(":Libraries:VSCode")
+include(":HexGrid")

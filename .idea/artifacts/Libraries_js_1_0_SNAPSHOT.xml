@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Libraries-js-1.0-SNAPSHOT">
+    <output-path>$PROJECT_DIR$/Libraries/build/libs</output-path>
+    <root id="archive" name="Libraries-js-1.0-SNAPSHOT.jar">
+      <element id="module-output" name="kjs-vs-code-extension.Libraries.jsMain" />
+    </root>
+  </artifact>
+</component>

@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }
 
-group = "org.example"
+group = "io.github.master_bw3"
 version = "1.0-SNAPSHOT"
 
 repositories {

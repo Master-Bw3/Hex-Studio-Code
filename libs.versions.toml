@@ -2,11 +2,16 @@
 junit = "4.13.2"
 kotlin = "2.4.0"
 vscode = "1.60.0"
+fritz2 = "1.0-RC21"
+reactToWebComponent = "2.1.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
+fritz2-core = { module = "dev.fritz2:core", version.ref = "fritz2" }
+fritz2-lenses = { group = "dev.fritz2", name = "lenses-annotation-processor", version.ref = "fritz2" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+google-ksp = { id = "com.google.devtools.ksp", version = "2.2.20-2.0.4" }
