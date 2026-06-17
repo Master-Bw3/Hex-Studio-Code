@@ -1112,13 +1112,13 @@ external interface DocumentRangeSemanticTokensProvider {
 external interface FormattingOptions {
     var tabSize: Number
     var insertSpaces: Boolean
-    @nativeGetter
-    operator fun get(key: String): dynamic /* Boolean? | Number? | String? */
-    @nativeSetter
+
+    operator fun get(key: String): dynamic
+
     operator fun set(key: String, value: Boolean)
-    @nativeSetter
+
     operator fun set(key: String, value: Number)
-    @nativeSetter
+
     operator fun set(key: String, value: String)
 }
 

@@ -1,17 +1,21 @@
 plugins {
-    kotlin("js")
+    alias(libs.plugins.kotlinMultiplatform)
 }
+
 
 repositories {
     mavenCentral()
 }
 
-dependencies {
-    implementation(npm("@types/vscode", "^1.60.0")) // used by `generateExternals` task
-}
-
 kotlin {
-    js(IR) {
-        nodejs()
+    js {
+        nodejs {}
+    }
+
+    sourceSets {
+        jsMain.dependencies {
+            implementation(npm("@types/vscode", libs.versions.vscode.get())) // used by `generateExternals` task
+        }
     }
 }
+

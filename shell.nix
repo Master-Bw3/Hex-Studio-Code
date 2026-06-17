@@ -16,6 +16,7 @@ in pkgs.mkShell {
     jetbrains.jdk-21
     kotlin
     nodejs
+    typescript-language-server
   ] ++ libs;
 
   LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath libs;
