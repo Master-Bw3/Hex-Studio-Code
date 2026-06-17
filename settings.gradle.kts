@@ -35,5 +35,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "kjs-vs-code-extension"
 
-include(":Libraries")
 include(":Extension")
+include(":Libraries:HexTools")
+include(":Libraries:VSCode")

@@ -10,6 +10,8 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/Extension" />
             <option value="$PROJECT_DIR$/Libraries" />
+            <option value="$PROJECT_DIR$/Libraries/HexTools" />
+            <option value="$PROJECT_DIR$/Libraries/VSCode" />
           </set>
         </option>
       </GradleProjectSettings>

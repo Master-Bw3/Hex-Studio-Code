@@ -69,9 +69,8 @@ kotlin {
             }
         }
         jsMain.dependencies {
-            implementation(project(":Libraries"))
-//            implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/react/dist")))
-            implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/renderer")))
+            implementation(project(":Libraries:VSCode"))
+            implementation(project(":Libraries:HexTools"))
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
     }
