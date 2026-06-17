@@ -16,6 +16,8 @@ in pkgs.mkShell {
     jetbrains.jdk-21
     kotlin
     nodejs
+    yarn-berry
+    typescript
     typescript-language-server
   ] ++ libs;
 

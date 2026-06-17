@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }
 
+group = "org.example"
+version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -10,6 +12,7 @@ repositories {
 kotlin {
     js {
         nodejs {}
+        binaries.executable()
     }
 
     sourceSets {

@@ -35,5 +35,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "kjs-vs-code-extension"
 
-include(":vscode")
-include(":extension")
+include(":Libraries")
+include(":Extension")

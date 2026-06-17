@@ -8,8 +8,8 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/extension" />
-            <option value="$PROJECT_DIR$/vscode" />
+            <option value="$PROJECT_DIR$/Extension" />
+            <option value="$PROJECT_DIR$/Libraries" />
           </set>
         </option>
       </GradleProjectSettings>

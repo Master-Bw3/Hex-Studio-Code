@@ -11,7 +11,6 @@ repositories {
     mavenCentral()
 }
 
-
 kotlin {
     js {
         nodejs {}
@@ -34,8 +33,10 @@ kotlin {
             }
         }
         jsMain.dependencies {
-            implementation(project(":vscode"))
-            implementation(npm(""))
+            implementation(project(":Libraries"))
+//            implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/react/dist")))
+            implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/renderer")))
+
         }
     }
 }
@@ -53,16 +54,20 @@ kotlin {
 //    }
 //}
 
-tasks.register("debugExtension", Exec::class) {
+tasks.register<Exec>("debugExtension") {
     dependsOn("build")
-    val path = kotlin.js()
+
+    val pathProvider = kotlin.js()
         .compilations
         .named("main")
         .flatMap { it.npmProject.dir }
-        .get()
-        .asFile
-        .absolutePath
 
-    println("path $path")
-    commandLine("code", "--inspect-extensions=9229", "--extensionDevelopmentPath=$path")
+    doFirst {
+        val path = pathProvider.get().asFile.absolutePath
+        commandLine(
+            "code",
+            "--inspect-extensions=9229",
+            "--extensionDevelopmentPath=$path"
+        )
+    }
 }
