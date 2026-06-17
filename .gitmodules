@@ -1,0 +1,3 @@
+[submodule "HexTools"]
+	path = HexToolsJs
+	url = https://github.com/object-Object/HexTools.git

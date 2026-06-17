@@ -35,6 +35,7 @@ kotlin {
         }
         jsMain.dependencies {
             implementation(project(":vscode"))
+            implementation(npm(""))
         }
     }
 }
