@@ -33,7 +33,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kjs-vs-code-extension"
+rootProject.name = "hex-studio-code"
 
 include(":Extension")
 include(":Libraries:HexTools")

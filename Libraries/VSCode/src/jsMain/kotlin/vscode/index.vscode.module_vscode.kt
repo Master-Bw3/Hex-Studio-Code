@@ -17,6 +17,7 @@ import org.w3c.performance.*
 import org.w3c.workers.*
 import org.w3c.xhr.*
 import Thenable
+import kotlinx.js.JsPlainObject
 import tsstdlib.Readonly
 
 external var version: String
@@ -2124,6 +2125,7 @@ external interface WebviewPortMapping {
     var extensionHostPort: Number
 }
 
+@JsPlainObject
 external interface WebviewOptions {
     var enableScripts: Boolean?
         get() = definedExternally
@@ -2212,7 +2214,7 @@ external interface WebviewViewProvider {
 }
 
 external interface CustomTextEditorProvider {
-    fun resolveCustomTextEditor(document: TextDocument, webviewPanel: WebviewPanel, token: CancellationToken): dynamic /* Thenable<Unit> | Unit */
+    fun resolveCustomTextEditor(document: TextDocument, webviewPanel: WebviewPanel, token: CancellationToken): Any?
 }
 
 external interface CustomDocument {

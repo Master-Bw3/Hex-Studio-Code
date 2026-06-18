@@ -1,8 +1,10 @@
 @file:OptIn(ExperimentalDistributionDsl::class)
 
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalDistributionDsl
+import org.jetbrains.kotlin.gradle.targets.js.ir.DefaultIncrementalSyncTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -11,9 +13,13 @@ plugins {
 group = "io.github.master_bw3"
 version = "1.0-SNAPSHOT"
 
+
 repositories {
     mavenCentral()
+
+    maven("https://maven.trans.fish/releases/")
 }
+
 
 kotlin {
     js {
@@ -71,9 +77,29 @@ kotlin {
         jsMain.dependencies {
             implementation(project(":Libraries:VSCode"))
             implementation(project(":Libraries:HexTools"))
+            implementation(libs.kendec)
+
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
     }
+}
+
+val hexGridDist: Configuration by configurations.creating {
+    isCanBeConsumed = false
+}
+
+dependencies {
+    hexGridDist(project(":HexGrid", "hexGridDist"))
+}
+
+tasks.register<Copy>("processHexGridResources") {
+    dependsOn(":HexGrid:jsBrowserDistribution")
+    from(hexGridDist)
+    into(layout.buildDirectory.dir("processedResources/js/main"))
+}
+
+tasks.named<ProcessResources>("jsProcessResources") {
+    dependsOn("processHexGridResources")
 }
 
 //tasks.register("installExtension", Sync::class) {
@@ -89,38 +115,19 @@ kotlin {
 //    }
 //}
 
-tasks.register("processResources") {
 
-}
 
 tasks.register<Exec>("debugExtension") {
-    dependsOn("build")
-
-    val pathProvider = kotlin.js()
-        .compilations
-        .named("main")
-        .flatMap { it.npmProject.dir }
+    dependsOn("jsDevelopmentExecutableCompileSync")
+    val executableTask =
+        tasks.named<DefaultIncrementalSyncTask>("jsDevelopmentExecutableCompileSync")
+    val outputDir = executableTask.flatMap { it.destinationDirectory }
 
     doFirst {
-        val path = pathProvider.get().asFile.absolutePath
+        val extensionDir = outputDir.get().parent
+        println("dir $extensionDir")
         commandLine(
-            "code",
-            "--inspect-extensions=9229",
-            "--extensionDevelopmentPath=$path"
-        )
-    }
-}
-
-tasks.register<Exec>("debugBundledExtension") {
-    dependsOn("jsBrowserDevelopmentWebpack")
-    val webpackTask =
-        tasks.named<org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack>("jsBrowserDevelopmentWebpack")
-    val outputDir = webpackTask.flatMap { it.outputDirectory }
-
-    doFirst {
-        val path = outputDir.get().asFile.absolutePath
-        commandLine(
-            "code", "--inspect-extensions=9229", "--extensionDevelopmentPath=$path"
+            "code", "--inspect-extensions=9229", "--extensionDevelopmentPath=$extensionDir"
         )
     }
 }

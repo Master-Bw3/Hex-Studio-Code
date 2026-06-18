@@ -4,17 +4,17 @@ import vscode.Disposable
 import vscode.ExtensionContext
 import vscode.TextDocument
 import vscode.Uri
+import vscode.WebviewOptions
 import vscode.WebviewPanel
-import kotlin.js.Promise
 
 class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorProvider {
     override fun resolveCustomTextEditor(
         document: TextDocument,
         webviewPanel: WebviewPanel,
         token: CancellationToken
-    ): Any? {
-
-        return 1;
+    ): Any = launch {
+        val editor = HexGridEditor(document, webviewPanel, token)
+        editor.init()
     }
 
     inner class HexGridEditor(
@@ -22,11 +22,28 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
         val webviewPanel: WebviewPanel,
         val token: CancellationToken
     ) {
+
         val webview = webviewPanel.webview
         val nonce = nonce()
 
-        init {
-            val dir = Uri.joinPath(context.extensionUri, "out/dist/assets")
+        fun init() {
+            val scriptUri = Uri.joinPath(extensionUri(context), "HexGrid.js")
+
+            webview.options = WebviewOptions(enableScripts = true)
+            webview.html = """
+                <!doctype html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta content="width=device-width, initial-scale=1" name="viewport">
+                    </head>
+                    <body id="target">
+                    Loading...
+                    <script crossorigin nonce=$nonce src="${webview.asWebviewUri(scriptUri)}"></script>
+                    <script>console.log("WHAT)</script>
+                    </body>
+                </html>
+            """.trimIndent()
         }
 
 

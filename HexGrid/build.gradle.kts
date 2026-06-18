@@ -10,16 +10,22 @@ plugins {
     alias(libs.plugins.google.ksp)
 }
 
-group = "io.github.master_bw3"
-version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+
+    maven("https://maven.trans.fish/releases/")
 }
+
+
+group = "io.github.master_bw3"
+version = "1.0-SNAPSHOT"
 
 kotlin {
     js {
-        browser {}
+        browser {
+        }
+        useEsModules()
         binaries.executable()
     }
 
@@ -39,8 +45,18 @@ kotlin {
             dependencies {
                 implementation(project(":Libraries:HexTools"))
                 implementation(npm("@r2wc/react-to-web-component", libs.versions.reactToWebComponent.get()))
+                implementation(libs.kendec)
+                implementation(libs.kotlinx.browser)
             }
         }
 
     }
+}
+
+val hexGridDist: Configuration by configurations.creating {
+    isCanBeResolved = false
+}
+
+artifacts {
+    add(hexGridDist.name, tasks.named("jsBrowserDistribution").map { it.outputs.files.single() })
 }

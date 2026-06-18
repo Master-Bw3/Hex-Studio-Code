@@ -16,9 +16,11 @@ import org.w3c.performance.*
 import org.w3c.workers.*
 import org.w3c.xhr.*
 
-external interface Thenable<T> {
-    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally, onrejected: (reason: Any) -> Any? = definedExternally): Thenable<TResult>
-    fun <TResult> then(): Thenable<TResult>
-    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally): Thenable<TResult>
-    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally, onrejected: (reason: Any) -> Unit = definedExternally): Thenable<TResult>
-}
+//external interface Thenable<T> {
+//    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally, onrejected: (reason: Any) -> Any? = definedExternally): Thenable<TResult>
+//    fun <TResult> then(): Thenable<TResult>
+//    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally): Thenable<TResult>
+////    fun <TResult> then(onfulfilled: (value: T) -> Any? = definedExternally, onrejected: (reason: Any) -> Unit = definedExternally): Thenable<TResult>
+//}
+
+typealias Thenable<T> = Promise<T>
