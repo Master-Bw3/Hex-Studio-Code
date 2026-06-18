@@ -78,6 +78,8 @@ kotlin {
             implementation(project(":Libraries:VSCode"))
             implementation(project(":Libraries:HexTools"))
             implementation(libs.kendec)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.okio)
 
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
