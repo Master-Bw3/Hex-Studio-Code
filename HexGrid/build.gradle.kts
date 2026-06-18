@@ -1,9 +1,6 @@
 @file:OptIn(ExperimentalDistributionDsl::class)
 
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalDistributionDsl
-import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
-import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -35,18 +32,17 @@ kotlin {
                 optIn("kotlin.js.ExperimentalJsExport")
             }
         }
-        commonMain {
-            dependencies {
-                implementation(libs.fritz2.core)
-            }
-        }
 
         jsMain {
             dependencies {
                 implementation(project(":Libraries:HexTools"))
-                implementation(npm("@r2wc/react-to-web-component", libs.versions.reactToWebComponent.get()))
                 implementation(libs.kendec)
                 implementation(libs.kotlinx.browser)
+                implementation(libs.kotlinx.html)
+                implementation(kotlinWrappers.css)
+//                implementation(kotlinWrappers.web)
+//                implementation(kotlinWrappers.browser)
+
             }
         }
 

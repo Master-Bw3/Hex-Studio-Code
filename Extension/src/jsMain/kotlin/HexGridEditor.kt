@@ -40,7 +40,6 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
                     <body id="target">
                     Loading...
                     <script crossorigin nonce=$nonce src="${webview.asWebviewUri(scriptUri)}"></script>
-                    <script>console.log("WHAT)</script>
                     </body>
                 </html>
             """.trimIndent()

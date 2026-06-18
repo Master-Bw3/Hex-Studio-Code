@@ -31,6 +31,12 @@ dependencyResolutionManagement {
             from(files("libs.versions.toml"))
         }
     }
+    versionCatalogs {
+        create("kotlinWrappers") {
+            val wrappersVersion = "2026.6.5"
+            from("org.jetbrains.kotlin-wrappers:kotlin-wrappers-catalog:$wrappersVersion")
+        }
+    }
 }
 
 rootProject.name = "hex-studio-code"
