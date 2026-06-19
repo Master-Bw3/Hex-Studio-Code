@@ -1,18 +1,18 @@
-import hextools.renderer.HexAngle
 import hextools.renderer.HexAngles
 import hextools.renderer.HexDirs
 import hextools.renderer.HexPattern
+import vscode.ExtensionContext
 import vscode.ExtensionMode
 import vscode.Uri
+import vscode.commands.registerCommand
+import vscode.window.showInformationMessage
 
 
 @JsExport
-fun activate(context: vscode.ExtensionContext) {
-    console.log("Started")
-
-    val disposable = vscode.commands.registerCommand("hex-studio-code.helloWorld", {
+fun activate(context: ExtensionContext) {
+    val disposable = registerCommand("hex-studio-code.helloWorld", {
         val hexdir = HexPattern(HexDirs.NORTH_EAST, arrayOf(HexAngles.LEFT))
-        vscode.window.showInformationMessage("Hello World from 5 ${hexdir}!")
+        showInformationMessage("Hello World from ${hexdir}!")
     })
 
     context.subscriptions.asDynamic().push(disposable)
@@ -35,7 +35,7 @@ fun nonce(): String {
     return text
 }
 
-fun extensionUri(context: vscode.ExtensionContext): Uri =
+fun extensionUri(context: ExtensionContext): Uri =
     if (context.extensionMode == ExtensionMode.Development) {
         Uri.joinPath(context.extensionUri, "kotlin")
     } else {

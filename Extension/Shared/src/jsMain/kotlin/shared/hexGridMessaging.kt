@@ -12,16 +12,16 @@ sealed interface BackendToHexGridMsg {
 
     companion object {
         private enum class MsgType {
-            UPDATE_GRID,
+            DUMMY_MSG,
         }
 
         private val variants =
             mapOf(
-                MsgType.UPDATE_GRID to UpdateGrid.ENDEC,
+                MsgType.DUMMY_MSG to DummyMsg.ENDEC,
             )
 
         private fun instanceToVariant(msg: BackendToHexGridMsg) = when (msg) {
-            is UpdateGrid -> MsgType.UPDATE_GRID
+            is DummyMsg -> MsgType.DUMMY_MSG
         }
 
         val ENDEC: StructEndec<BackendToHexGridMsg> =
@@ -32,16 +32,11 @@ sealed interface BackendToHexGridMsg {
             )
     }
 
-    data class UpdateGrid(
-        val resolvedPatterns: List<ResolvedPattern>,
-    ) : BackendToHexGridMsg {
-
+    data class DummyMsg(val fakeVal: Boolean) : BackendToHexGridMsg {
         companion object {
             val ENDEC = StructEndecBuilder.of(
-                HexToolsEndecs.RESOLVED_PATTERN
-                    .listOf()
-                    .fieldOf("resolved_patterns", UpdateGrid::resolvedPatterns),
-                ::UpdateGrid
+                PrimitiveEndecs.BOOLEAN.fieldOf("fake_val", DummyMsg::fakeVal),
+                ::DummyMsg
             )
         }
     }
@@ -52,16 +47,16 @@ sealed interface HexGridToBackendMsg {
 
     companion object {
         private enum class MsgType {
-            UPDATE_DOCUMENT,
+            DUMMY_MSG,
         }
 
         private val variants =
             mapOf(
-                MsgType.UPDATE_DOCUMENT to UpdateDocument.ENDEC,
+                MsgType.DUMMY_MSG to DummyMsg.ENDEC,
             )
 
         private fun instanceToVariant(msg: HexGridToBackendMsg) = when (msg) {
-            is UpdateDocument -> MsgType.UPDATE_DOCUMENT
+            is DummyMsg -> MsgType.DUMMY_MSG
         }
 
         val ENDEC: StructEndec<HexGridToBackendMsg> =
@@ -72,16 +67,11 @@ sealed interface HexGridToBackendMsg {
             )
     }
 
-    data class UpdateDocument(
-        val resolvedPatterns: List<ResolvedPattern>,
-    ) : HexGridToBackendMsg {
-
+    data class DummyMsg(val fakeVal: Boolean) : HexGridToBackendMsg {
         companion object {
             val ENDEC = StructEndecBuilder.of(
-                HexToolsEndecs.RESOLVED_PATTERN
-                    .listOf()
-                    .fieldOf("resolved_patterns", UpdateDocument::resolvedPatterns),
-                ::UpdateDocument
+                PrimitiveEndecs.BOOLEAN.fieldOf("fake_val", DummyMsg::fakeVal),
+                ::DummyMsg
             )
         }
     }

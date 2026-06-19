@@ -1,7 +1,9 @@
 package hexgrid
 
 import io.github.master_bw3.kendec.format.buffer.BufferDeserializer
+import io.github.master_bw3.kendec.format.json.JsonDeserializer
 import kotlinx.css.CssBuilder
+import kotlinx.serialization.json.Json
 import okio.Buffer
 import org.w3c.dom.HTMLElement
 import shared.BackendToHexGridMsg
@@ -24,10 +26,7 @@ fun cssVar(name: String): String {
 class MockWebViewApi<T>(private var state: T) : WebviewApi<T> {
 
     override fun postMessage(message: Any) {
-        val decoded = HexGridToBackendMsg.ENDEC
-            .decodeFully(::BufferDeserializer, Buffer().write(message.unsafeCast<ByteArray>()))
-
-        console.log("posted message:", decoded)
+        console.log("posted message:", message)
     }
 
     override fun getState(): T {
