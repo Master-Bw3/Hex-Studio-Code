@@ -8,17 +8,15 @@ import org.khronos.webgl.WebGLRenderingContext
 
 @JsPlainObject
 external interface HexCoord {
-    val q: Double
-    val r: Double
+    val q: Int
+    val r: Int
 }
 
-external enum class HexAngle {
-    FORWARD, RIGHT, RIGHT_BACK, BACK, LEFT_BACK, LEFT;
-}
+@JsName("HexAngle")
+internal external val _hexAngles: dynamic
 
-external enum class HexDir {
-    NORTH_EAST, EAST, SOUTH_EAST, SOUTH_WEST, WEST, NORTH_WEST;
-}
+@JsName("HexDir")
+internal external val _hexDirs: dynamic
 
 external class HexPattern(val startDir: HexDir, val angles: Array<HexAngle> = definedExternally) {
     fun tryAppendDir(newDir: HexDir): Boolean
@@ -106,7 +104,7 @@ external class GuiSpellCasting(params: GuiSpellcastingParams) {
     fun scaleMousePos(mousePos: MousePos): MousePos
     fun scaleValue(value: Double): Double
     fun addPattern(resolvedPattern: ResolvedPattern)
-    fun setPatterns(resolvedPatterns: Array<ResolvedPattern>)
+    fun setPatterns(resolvedPatterns: Array<ResolvedPattern>, notify: Boolean)
     fun mouseClicked(rawMousePos: MousePos)
     fun mouseMoved(rawMousePos: MousePos)
     fun mouseDragged(rawMousePos: MousePos)

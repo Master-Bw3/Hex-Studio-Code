@@ -1,5 +1,9 @@
+import hextools.renderer.HexAngles
+import hextools.renderer.HexDirs
+import hextools.renderer.HexPattern
 import hextools.renderer.HexToolsEndecs
 import hextools.renderer.ResolvedPattern
+import io.github.master_bw3.kendec.format.buffer.BufferDeserializer
 import io.github.master_bw3.kendec.format.json.JsonDeserializer
 import io.github.master_bw3.kendec.format.json.JsonSerializer
 import vscode.CancellationToken
@@ -13,11 +17,15 @@ import vscode.WebviewPanel
 import kotlinx.serialization.json.Json
 import io.github.master_bw3.kendec.format.buffer.BufferSerializer
 import kotlinx.browser.window
+import kotlinx.serialization.SerializationException
 import okio.Buffer
+import shared.BackendToHexGridMsg
+import shared.HexGridToBackendMsg
 import vscode.Range
 import vscode.WorkspaceEdit
 import vscode.window.registerCustomEditorProvider
 import vscode.workspace.applyEdit
+import vscode.workspace.onDidChangeTextDocument
 
 class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorProvider {
     override fun resolveCustomTextEditor(
@@ -34,15 +42,6 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
         val webviewPanel: WebviewPanel,
         val token: CancellationToken
     ) {
-
-        fun getDocumentData(): List<ResolvedPattern> = HexToolsEndecs.RESOLVED_PATTERN.listOf()
-            .decodeFully(JsonDeserializer::of, Json.parseToJsonElement(document.getText()))
-
-        fun encodeDocumentData(data: List<ResolvedPattern>): String = Json.encodeToString(
-            HexToolsEndecs.RESOLVED_PATTERN.listOf()
-                .encodeFully(JsonSerializer::of, data)
-        )
-
         val webview = webviewPanel.webview
         val nonce = nonce()
 
@@ -64,24 +63,48 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
                 </html>
             """.trimIndent()
 
-            webview.onDidReceiveMessage({ msg: Any ->
-                when (msg) {
-                    "" -> Unit
-                    else -> Unit
+            updateWebView()
+
+            webview.onDidReceiveMessage(
+                { encodedMsg: Any ->
+                    val msg =
+                        HexGridToBackendMsg.ENDEC.decodeFully(
+                            JsonDeserializer::of,
+                            Json.parseToJsonElement(encodedMsg as String)
+                        )
+
+                    when (msg) {
+                        is HexGridToBackendMsg.UpdateDocument -> applyDocumentEdit(msg.resolvedPatterns)
+                    }
                 }
-            }
             )
+
+            val changeDocumentSubscription = onDidChangeTextDocument({
+                updateWebView()
+            })
+            webviewPanel.onDidDispose({ changeDocumentSubscription.dispose() })
         }
 
+        fun getDocumentData(): List<ResolvedPattern> {
+            return try {
+                HexToolsEndecs.RESOLVED_PATTERN.listOf()
+                    .decodeFully(JsonDeserializer::of, Json.parseToJsonElement(document.getText()))
+            } catch (e: Exception) {
+                console.warn("failed to parse document ${document.uri}")
+                listOf()
+            }
+        }
+
+        fun encodeDocumentData(data: List<ResolvedPattern>): String = Json.encodeToString(
+            HexToolsEndecs.RESOLVED_PATTERN.listOf()
+                .encodeFully(JsonSerializer::of, data)
+        )
+
         fun updateWebView() {
-            val buffer = Buffer()
+            val encoded = BackendToHexGridMsg.ENDEC
+                .encodeFully(JsonSerializer::of, BackendToHexGridMsg.UpdateGrid(getDocumentData()))
 
-            HexToolsEndecs.RESOLVED_PATTERN
-                .listOf()
-                .encodeFully({ BufferSerializer(buffer) }, getDocumentData())
-
-            val bytes = buffer.readByteArray()
-            webviewPanel.webview.postMessage(bytes)
+            webview.postMessage(Json.encodeToString(encoded))
         }
 
         fun applyDocumentEdit(next: List<ResolvedPattern>) {
@@ -95,8 +118,6 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
             applyEdit(edit)
         }
 
-
-        fun dispose() {}
     }
 
 

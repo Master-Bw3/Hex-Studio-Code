@@ -1,6 +1,9 @@
 @file:OptIn(ExperimentalDistributionDsl::class)
 
+import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompile
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalDistributionDsl
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -36,13 +39,13 @@ kotlin {
         jsMain {
             dependencies {
                 implementation(project(":Libraries:HexTools"))
-                implementation(libs.kendec)
                 implementation(libs.kotlinx.browser)
                 implementation(libs.kotlinx.html)
                 implementation(kotlinWrappers.css)
-//                implementation(kotlinWrappers.web)
-//                implementation(kotlinWrappers.browser)
-
+                implementation(libs.kendec)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.okio)
+                implementation(project(":Extension:Shared"))
             }
         }
 

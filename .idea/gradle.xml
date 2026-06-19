@@ -9,7 +9,9 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/Extension" />
-            <option value="$PROJECT_DIR$/HexGrid" />
+            <option value="$PROJECT_DIR$/Extension/Backend" />
+            <option value="$PROJECT_DIR$/Extension/HexGrid" />
+            <option value="$PROJECT_DIR$/Extension/Shared" />
             <option value="$PROJECT_DIR$/Libraries" />
             <option value="$PROJECT_DIR$/Libraries/HexTools" />
             <option value="$PROJECT_DIR$/Libraries/VSCode" />

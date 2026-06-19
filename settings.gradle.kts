@@ -1,4 +1,3 @@
-rootProject.name = "KotlinProject"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -41,7 +40,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "hex-studio-code"
 
-include(":Extension")
 include(":Libraries:HexTools")
 include(":Libraries:VSCode")
-include(":HexGrid")
+include(":Extension:Shared")
+include(":Extension:Backend")
+include(":Extension:HexGrid")

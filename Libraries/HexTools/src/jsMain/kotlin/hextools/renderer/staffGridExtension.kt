@@ -1,10 +1,7 @@
 package hextools.renderer
 
-import hextools.obj
 import io.github.mackimaow.kotlin.union.MatchCases
-import io.github.master_bw3.kendec.Endec
 import io.github.master_bw3.kendec.PrimitiveEndecs
-import io.github.master_bw3.kendec.StructEndec
 import io.github.master_bw3.kendec.impl.StructEndecBuilder
 import io.github.master_bw3.kendec.rangedMax
 import kotlin.js.unsafeCast
@@ -19,17 +16,16 @@ object HexToolsEndecs {
     )
 
     val HEX_COORD = StructEndecBuilder.of(
-        PrimitiveEndecs.DOUBLE.fieldOf("q", HexCoord::q),
-        PrimitiveEndecs.DOUBLE.fieldOf("r", HexCoord::r),
+        PrimitiveEndecs.INT.fieldOf("q", HexCoord::q),
+        PrimitiveEndecs.INT.fieldOf("r", HexCoord::r),
         HexCoord::invoke
     )
 
-    val HEX_ANGLE = PrimitiveEndecs.BYTE.rangedMax(5.toByte(), false)
-        .xmap({ HexAngle.entries[it.toInt()] }, { it.ordinal.toByte() })
+    val HEX_ANGLE = PrimitiveEndecs.INT.rangedMax(5, false)
+        .xmap({ it.unsafeCast<HexAngle>() }, { it.unsafeCast<Int>() })
 
-
-    val HEX_DIR = PrimitiveEndecs.BYTE.rangedMax(5.toByte(), false)
-        .xmap({ HexDir.entries[it.toInt()] }, { it.ordinal.toByte() })
+    val HEX_DIR = PrimitiveEndecs.INT.rangedMax(5, false)
+        .xmap({ it.unsafeCast<HexDir>() }, { it.unsafeCast<Int>() })
 
     val HEX_PATTERN = StructEndecBuilder.of(
         HEX_DIR.fieldOf("startDir", HexPattern::startDir),
@@ -73,3 +69,62 @@ object ShakeAction : MatchCases<ShakeAction>() {
     val UNDO by obj("undo")
     val CLEAR by obj("clear")
 }
+
+interface HexAngle
+
+object HexAngles {
+    val FORWARD: HexAngle = run {
+        val v = _hexAngles
+        js("v.FORWARD")
+    }
+    val RIGHT: HexAngle = run {
+        val v = _hexAngles
+        js("v.RIGHT")
+    }
+    val RIGHT_BACK: HexAngle = run {
+        val v = _hexAngles
+        js("v.RIGHT_BACK")
+    }
+    val BACK: HexAngle = run {
+        val v = _hexAngles
+        js("v.BACK")
+    }
+    val LEFT_BACK: HexAngle = run {
+        val v = _hexAngles
+        js("v.LEFT_BACK")
+    }
+    val LEFT: HexAngle = run {
+        val v = _hexAngles
+        js("v.LEFT")
+    }
+}
+
+interface HexDir
+
+object HexDirs {
+    val NORTH_EAST: HexDir = run {
+        val v = _hexDirs
+        js("v.NORTH_EAST")
+    }
+    val EAST: HexDir = run {
+        val v = _hexDirs
+        js("v.EAST")
+    }
+    val SOUTH_EAST: HexDir = run {
+        val v = _hexDirs
+        js("v.SOUTH_EAST")
+    }
+    val SOUTH_WEST: HexDir = run {
+        val v = _hexDirs
+        js("v.SOUTH_WEST")
+    }
+    val WEST: HexDir = run {
+        val v = _hexDirs
+        js("v.WEST")
+    }
+    val NORTH_WEST: HexDir = run {
+        val v = _hexDirs
+        js("v.NORTH_WEST")
+    }
+}
+

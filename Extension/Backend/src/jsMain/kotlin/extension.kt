@@ -1,5 +1,6 @@
 import hextools.renderer.HexAngle
-import hextools.renderer.HexDir
+import hextools.renderer.HexAngles
+import hextools.renderer.HexDirs
 import hextools.renderer.HexPattern
 import vscode.ExtensionMode
 import vscode.Uri
@@ -7,8 +8,10 @@ import vscode.Uri
 
 @JsExport
 fun activate(context: vscode.ExtensionContext) {
+    console.log("Started")
+
     val disposable = vscode.commands.registerCommand("hex-studio-code.helloWorld", {
-        val hexdir = HexPattern(HexDir.NORTH_EAST, arrayOf(HexAngle.LEFT))
+        val hexdir = HexPattern(HexDirs.NORTH_EAST, arrayOf(HexAngles.LEFT))
         vscode.window.showInformationMessage("Hello World from 5 ${hexdir}!")
     })
 

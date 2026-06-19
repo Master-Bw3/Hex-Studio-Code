@@ -80,6 +80,7 @@ kotlin {
             implementation(libs.kendec)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.okio)
+            implementation(project(":Extension:Shared"))
 
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
@@ -91,11 +92,11 @@ val hexGridDist: Configuration by configurations.creating {
 }
 
 dependencies {
-    hexGridDist(project(":HexGrid", "hexGridDist"))
+    hexGridDist(project(":Extension:HexGrid", "hexGridDist"))
 }
 
 tasks.register<Copy>("processHexGridResources") {
-    dependsOn(":HexGrid:jsBrowserDistribution")
+    dependsOn(":Extension:HexGrid:jsBrowserDistribution")
     from(hexGridDist)
     into(layout.buildDirectory.dir("processedResources/js/main"))
 }

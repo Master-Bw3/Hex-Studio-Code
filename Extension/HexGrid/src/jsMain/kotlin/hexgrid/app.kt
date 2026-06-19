@@ -1,4 +1,4 @@
-package app
+package hexgrid
 
 import hextools.renderer.DEFAULT_PATTERN_TYPE
 import hextools.renderer.GetDefaultSettingsParams
@@ -6,16 +6,26 @@ import hextools.renderer.GuiSpellCasting
 import hextools.renderer.GuiSpellcastingParams
 import hextools.renderer.MousePos
 import hextools.renderer.RenderParams
+import io.github.master_bw3.kendec.format.json.JsonDeserializer
+import io.github.master_bw3.kendec.format.json.JsonSerializer
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.css.*
 import kotlinx.html.dom.create
 import kotlinx.html.js.canvas
+import kotlinx.serialization.json.Json
 import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.MessageEvent
+import shared.BackendToHexGridMsg
+import shared.HexGridToBackendMsg
+
+//val vscode: WebviewApi<SharedState> = MockWebViewApi(listOf())
 
 fun main() {
+    console.log("WHY2", VSCodeApi.getState())
+    val initialState = VSCodeApi.getState() ?: SharedState()
 
     // style body to remove scroll and margins
     document.body?.style {
@@ -43,9 +53,27 @@ fun main() {
     )
     val hexGrid = GuiSpellCasting(
         GuiSpellcastingParams(
-            gl, settings, DEFAULT_PATTERN_TYPE, {}, arrayOf()
+            gl,
+            settings,
+            DEFAULT_PATTERN_TYPE,
+            { updateDocument(it) },
+            initialState.patterns.toTypedArray()
         )
     )
+
+    // vscode sync
+    window.addEventListener("message") {
+        val event = it as? MessageEvent
+        val msg = (event?.data as? String)?.let { decodeMessage(it) }
+        when (msg) {
+            is BackendToHexGridMsg.UpdateGrid -> {
+                console.log("patterns", msg.resolvedPatterns)
+                hexGrid.setPatterns(msg.resolvedPatterns.toTypedArray(), false)
+                VSCodeApi.mapState { copy(patterns = msg.resolvedPatterns) }
+            }
+            else -> {}
+        }
+    }
 
     // set up event handlers
     var mouseX = 0.0
@@ -86,9 +114,31 @@ fun main() {
         window.requestAnimationFrame(::handleAnimationFrame)
     }
 
+
     // attach canvas and start render loop
     targetElement.append(canvas)
     window.requestAnimationFrame(::handleAnimationFrame)
+}
+
+fun updateDocument(state: SharedState) {
+    sendMessageToBackend(HexGridToBackendMsg.UpdateDocument(state.toList()))
+    console.log("WHY2", VSCodeApi.getState())
+    VSCodeApi.setState(state)
+}
+
+fun sendMessageToBackend(msg: HexGridToBackendMsg) {
+    val encoded = HexGridToBackendMsg.ENDEC
+        .encodeFully(JsonSerializer::of, msg)
+
+    console.log(Json.encodeToString(encoded!!))
+    VSCodeApi.postMessage(Json.encodeToString(encoded!!))
+}
+
+fun decodeMessage(encodedMsg: String): BackendToHexGridMsg {
+    val msg = BackendToHexGridMsg.ENDEC
+        .decodeFully(JsonDeserializer::of, Json.parseToJsonElement(encodedMsg))
+
+    return msg
 }
 
 fun maybeResizeCanvas(
