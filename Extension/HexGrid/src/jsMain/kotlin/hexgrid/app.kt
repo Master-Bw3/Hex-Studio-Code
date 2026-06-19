@@ -21,11 +21,9 @@ import org.w3c.dom.MessageEvent
 import shared.BackendToHexGridMsg
 import shared.HexGridToBackendMsg
 
-//val vscode: WebviewApi<SharedState> = MockWebViewApi(listOf())
-
 fun main() {
-    console.log("WHY2", VSCodeApi.getState())
-    val initialState = VSCodeApi.getState() ?: SharedState()
+    console.log("WHY2", VSCodeApi.sharedState)
+    val initialState = VSCodeApi.sharedState
 
     // style body to remove scroll and margins
     document.body?.style {
@@ -56,22 +54,23 @@ fun main() {
             gl,
             settings,
             DEFAULT_PATTERN_TYPE,
-            { updateDocument(it) },
+            { updateDocument(VSCodeApi.sharedState.copy(patterns = it.toList())) },
             initialState.patterns.toTypedArray()
         )
     )
 
     // vscode sync
-    window.addEventListener("message") {
-        val event = it as? MessageEvent
+    window.addEventListener("message") { e ->
+        val event = e as? MessageEvent
         val msg = (event?.data as? String)?.let { decodeMessage(it) }
         when (msg) {
             is BackendToHexGridMsg.UpdateGrid -> {
                 console.log("patterns", msg.resolvedPatterns)
                 hexGrid.setPatterns(msg.resolvedPatterns.toTypedArray(), false)
-                VSCodeApi.mapState { copy(patterns = msg.resolvedPatterns) }
+                VSCodeApi.mapState { it.copy(patterns = msg.resolvedPatterns) }
             }
-            else -> {}
+
+            else -> { console.error("received unknown message: ${event?.data}") }
         }
     }
 
@@ -121,9 +120,9 @@ fun main() {
 }
 
 fun updateDocument(state: SharedState) {
-    sendMessageToBackend(HexGridToBackendMsg.UpdateDocument(state.toList()))
-    console.log("WHY2", VSCodeApi.getState())
-    VSCodeApi.setState(state)
+    sendMessageToBackend(HexGridToBackendMsg.UpdateDocument(state.patterns))
+    console.log("WHY2", VSCodeApi.sharedState)
+    VSCodeApi.mapState { state }
 }
 
 fun sendMessageToBackend(msg: HexGridToBackendMsg) {

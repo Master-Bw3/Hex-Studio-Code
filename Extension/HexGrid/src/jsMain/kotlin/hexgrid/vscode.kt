@@ -7,26 +7,16 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 
-private external fun acquireVsCodeApi(): WebviewApi<dynamic>
-
-external interface WebviewApi<T> {
-    fun postMessage(message: Any)
-
-    fun getState(): T?
-
-    fun setState(newState: T): T
-}
-
-
 object VSCodeApi {
     private val api by lazy { acquireVsCodeApi() }
 
     private val stateDelegate by lazy { WebviewStateDelegate(api) }
 
-    var state: SharedState by stateDelegate
+    var sharedState: SharedState by stateDelegate
+        private set
 
-    fun mapState(mapper: SharedState.() -> SharedState) {
-        state = state.mapper()
+    fun mapState(mapper: (SharedState) -> SharedState) {
+        sharedState = mapper(sharedState)
     }
 
     fun postMessage(message: Any) {
@@ -35,7 +25,7 @@ object VSCodeApi {
 }
 
 
-class WebviewStateDelegate(
+private class WebviewStateDelegate(
     private val api: WebviewApi<String>
 ) : ReadWriteProperty<Any?, SharedState> {
 
@@ -59,4 +49,14 @@ class WebviewStateDelegate(
             )
         )
     }
+}
+
+private external fun acquireVsCodeApi(): WebviewApi<dynamic>
+
+external interface WebviewApi<T> {
+    fun postMessage(message: Any)
+
+    fun getState(): T?
+
+    fun setState(newState: T): T
 }
