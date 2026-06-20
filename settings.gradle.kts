@@ -42,6 +42,7 @@ rootProject.name = "hex-studio-code"
 
 include(":Libraries:HexTools")
 include(":Libraries:VSCode")
+include(":Libraries:HexxyApi")
 include(":Extension:Shared")
 include(":Extension:Backend")
 include(":Extension:HexGrid")

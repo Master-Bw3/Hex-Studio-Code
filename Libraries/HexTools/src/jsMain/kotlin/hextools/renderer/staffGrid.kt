@@ -35,7 +35,6 @@ external interface ResolvedPattern {
     val pattern: HexPattern
     val origin: HexCoord
     val type: ResolvedPatternType
-
 }
 
 @JsPlainObject

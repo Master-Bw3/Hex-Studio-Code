@@ -4,6 +4,7 @@ config.externals = {
 
 config.devtool = 'source-map';
 config.mode = 'development';
-config.output.filename = 'extension.js';
 config.target = 'webworker';
 config.resolve.mainFields = ['browser', 'module', 'main'];
+config.output = config.output || {};
+config.output.filename = 'extension.js';

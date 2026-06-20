@@ -2,12 +2,10 @@
 
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalDistributionDsl
 import org.jetbrains.kotlin.gradle.targets.js.ir.DefaultIncrementalSyncTask
-import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
-import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
-import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 group = "io.github.master_bw3"
@@ -23,13 +21,19 @@ repositories {
 
 kotlin {
     js {
-        browser {}
+        browser {
+            testTask {
+                useMocha {}
+            }
+        }
         binaries.executable()
 
+
         compilations["main"].packageJson {
-            name = "hex-studio-code"
+            name = "hex-studio-code-extension"
             customField("displayName" to "Hex Studio Code")
             customField("description" to "My first extension")
+            customField("publisher" to "todo-change-this")
 
             customField("categories" to listOf("Other"))
             customField(
@@ -66,6 +70,17 @@ kotlin {
             )
             customField("engines" to mapOf("vscode" to "^${libs.versions.vscode.get()}"))
         }
+
+        compilations["test"].packageJson {
+            customField(
+                "mocha",
+                mapOf(
+                    "require" to listOf(
+                        "kotlin/test-setup.js"
+                    )
+                )
+            )
+        }
     }
 
     sourceSets {
@@ -75,12 +90,16 @@ kotlin {
             }
         }
         jsMain.dependencies {
+            implementation(project(":Extension:Shared"))
+
             implementation(project(":Libraries:VSCode"))
             implementation(project(":Libraries:HexTools"))
+            implementation(project(":Libraries:HexxyApi"))
             implementation(libs.kendec)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.okio)
-            implementation(project(":Extension:Shared"))
+            implementation(libs.betterParse)
+            implementation(libs.kotlinx.coroutines.core)
 
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }

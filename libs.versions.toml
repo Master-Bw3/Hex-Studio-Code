@@ -6,8 +6,15 @@ kendec = "1.2-SNAPSHOT"
 kotlinx-browser = "0.5.0"
 kotlinx-html = "0.12.0"
 kotlinx-serialization = "1.11.0"
+kotlinx-coroutines-core = "1.11.0"
 kotlinUnion = "2.0.1"
 okio = "3.10.2"
+betterParse = "0.4.4"
+resources = "0.15.0"
+ktor = "3.5.0"
+
+[bundles]
+ktor-client = ["ktor-client-core", "ktor-client-cio"]
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -16,11 +23,18 @@ junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
 kotlinx-html = { module = "org.jetbrains.kotlinx:kotlinx-html", version.ref = "kotlinx-html" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines-core" }
 kendec = { group = "io.github.master_bw3", name = "KEndec-js", version.ref = "kendec" }
 kotlinUnion = { module = "io.github.mackimaow:kotlin-union", version.ref = "kotlinUnion" }
-okio =  { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+betterParse = { module = "com.github.h0tk3y.betterParse:better-parse", version.ref = "betterParse" }
+resources = { module = "com.goncalossilva:resources", version.ref = "resources" }
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 google-ksp = { id = "com.google.devtools.ksp", version = "2.2.20-2.0.4" }
 jsPlainObjects = { id = "org.jetbrains.kotlin.plugin.js-plain-objects", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+resources = { id = "com.goncalossilva.resources", version.ref = "resources" }

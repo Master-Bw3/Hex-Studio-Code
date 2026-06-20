@@ -1,6 +1,14 @@
 import hextools.renderer.HexAngles
 import hextools.renderer.HexDirs
 import hextools.renderer.HexPattern
+import hexxyApi.BookOfHexxyApi
+import hexxyApi.HexDebugApi
+import hexxyApi.HexxyRegistry
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import vscode.ExtensionContext
 import vscode.ExtensionMode
 import vscode.Uri
@@ -8,16 +16,24 @@ import vscode.commands.registerCommand
 import vscode.window.showInformationMessage
 
 
+const val hexVersion = "latest/main"
+val bookOfHexxyApi = BookOfHexxyApi("https://book.hexxy.media")
+val hexDebugApi = HexDebugApi("https://hexbug.hexxy.media")
+
+
 @JsExport
-fun activate(context: ExtensionContext) {
+fun activate(context: ExtensionContext) = CoroutineScope(Dispatchers.Default).launch {
+    val bookOfHexxyRegistry = async { bookOfHexxyApi.getData(hexVersion) }
+
+
     val disposable = registerCommand("hex-studio-code.helloWorld", {
         val hexdir = HexPattern(HexDirs.NORTH_EAST, arrayOf(HexAngles.LEFT))
         showInformationMessage("Hello World from ${hexdir}!")
     })
 
     context.subscriptions.asDynamic().push(disposable)
-    context.subscriptions.asDynamic().push(HexGridEditorProvider.register(context))
-}
+    context.subscriptions.asDynamic().push(HexGridEditorProvider.register(context, bookOfHexxyRegistry))
+}.let { }
 
 @JsExport
 fun deactivate() {

@@ -1,4 +1,9 @@
+import com.github.h0tk3y.betterParse.grammar.parseToEnd
+import hexparser.HexParser
+import hexparser.Program
 import hextools.renderer.HexToolsEndecs
+import hextools.renderer.ResolvedPattern
+import hexxyApi.HexxyRegistry
 import io.github.master_bw3.kendec.Endec
 import io.github.master_bw3.kendec.format.json.JsonDeserializer
 import io.github.master_bw3.kendec.format.json.JsonSerializer
@@ -18,12 +23,12 @@ import vscode.WorkspaceEdit
 import vscode.window.registerCustomEditorProvider
 import vscode.workspace.applyEdit
 
-class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorProvider {
+class HexGridEditorProvider(val context: ExtensionContext, val hexxyRegistry: HexxyRegistry) : CustomTextEditorProvider {
     override fun resolveCustomTextEditor(
         document: TextDocument,
         webviewPanel: WebviewPanel,
         token: CancellationToken
-    ): Any = launch {
+    ) {
         val editor = HexGridEditor(document, webviewPanel, token)
         editor.init()
     }
@@ -83,15 +88,19 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
         }
 
         override fun loadStateFromDocument(document: TextDocument): HexGridSharedState {
-            val patterns = try {
-                HexToolsEndecs.RESOLVED_PATTERN.listOf()
-                    .decodeFully(JsonDeserializer::of, Json.parseToJsonElement(document.getText()))
-            } catch (e: Exception) {
-                console.warn("failed to parse document ${document.uri}")
-                listOf()
-            }
-
-            return HexGridSharedState(patterns = patterns)
+//            val AST = try {
+//                HexParser().parseToEnd(document.getText())
+//            } catch (e: Exception) {
+//                console.warn("failed to parse document ${document.uri}")
+//                Program(listOf())
+//            }
+//
+//            val patterns = AST.statements.map { action ->
+//                ResolvedPattern
+//            }
+//
+//            return HexGridSharedState(patterns = patterns)
+            TODO()
         }
 
         override fun dispose() {
@@ -103,8 +112,8 @@ class HexGridEditorProvider(val context: ExtensionContext) : CustomTextEditorPro
     companion object {
         private const val viewType = "hex-studio-code.hexcasting"
 
-        fun register(context: ExtensionContext): Disposable {
-            val provider = HexGridEditorProvider(context)
+        fun register(context: ExtensionContext, hexxyRegistry: HexxyRegistry): Disposable {
+            val provider = HexGridEditorProvider(context, hexxyRegistry)
             return registerCustomEditorProvider(
                 viewType,
                 provider
