@@ -93,17 +93,27 @@ object HexGridWebView :
 
         canvas.onpointerdown = {
             mouseDown = true
-            hexGrid.mouseClicked(MousePos(mouseX, mouseY))
+            if (!it.shiftKey) {
+                hexGrid.mouseClicked(MousePos(mouseX, mouseY))
+            }
         }
         canvas.onpointerup = {
             mouseDown = false
             hexGrid.mouseReleased(MousePos(mouseX, mouseY))
         }
         canvas.onpointermove = {
+            val prevMouseX = mouseX
+            val prevMouseY = mouseY
             mouseX = it.offsetX
             mouseY = it.offsetY
-            val handler = if (mouseDown) hexGrid::mouseDragged else hexGrid::mouseMoved
-            handler(MousePos(mouseX, mouseY))
+            val mousePos = MousePos(mouseX, mouseY)
+            if (mouseDown && it.shiftKey) {
+                hexGrid.pan(arrayOf((mouseX - prevMouseX) / settings.guiScale, (mouseY - prevMouseY) / settings.guiScale))
+            } else if (mouseDown) {
+                hexGrid.mouseDragged(mousePos)
+            } else {
+                hexGrid.mouseMoved(mousePos)
+            }
         }
         canvas.onpointercancel = {
             mouseDown = false

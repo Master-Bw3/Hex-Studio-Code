@@ -117,6 +117,7 @@ public external class GuiSpellCasting(params: GuiSpellcastingParams) {
     public fun mouseClicked(rawMousePos: MousePos)
     public fun mouseMoved(rawMousePos: MousePos)
     public fun mouseDragged(rawMousePos: MousePos)
+    public fun pan(offset: Array<Number>)
     public fun mouseReleased(rawMousePos: MousePos)
     public fun mouseCanceled()
     public fun render(renderParams: RenderParams)
