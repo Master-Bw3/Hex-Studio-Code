@@ -4,9 +4,12 @@ import hextools.renderer.DEFAULT_PATTERN_TYPE
 import hextools.renderer.GetDefaultSettingsParams
 import hextools.renderer.GuiSpellCasting
 import hextools.renderer.GuiSpellcastingParams
+import hextools.renderer.HexPattern
 import hextools.renderer.MousePos
 import hextools.renderer.RenderParams
+import hextools.renderer.ResolvedPattern
 import io.github.master_bw3.kendec.Endec
+import js.iterable.toList
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.css.*
@@ -17,7 +20,7 @@ import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
 import shared.BackendToHexGridMsg
 import shared.HexGridToBackendMsg
-import shared.HexGridSharedState
+import shared.HexGridSyncedState
 
 
 fun main() {
@@ -25,16 +28,18 @@ fun main() {
 }
 
 object HexGridWebView :
-    SyncedWebView<HexGridSharedState, BackendToHexGridMsg, HexGridToBackendMsg>(HexGridSharedState()) {
+    SyncedWebView<HexGridSyncedState, BackendToHexGridMsg, HexGridToBackendMsg>(HexGridSyncedState()) {
     override val receiveFromExtensionMsgEnded: Endec<BackendToHexGridMsg> = BackendToHexGridMsg.ENDEC
     override val sendToExtensionMsgEndec: Endec<HexGridToBackendMsg> = HexGridToBackendMsg.ENDEC
-    override val syncedStateEndec: Endec<HexGridSharedState> = HexGridSharedState.ENDEC
+    override val syncedStateEndec: Endec<HexGridSyncedState> = HexGridSyncedState.ENDEC
 
 
     lateinit var hexGrid: GuiSpellCasting
 
-    override fun handleSyncedStateUpdate(state: HexGridSharedState) {
-        hexGrid.setPatterns(state.patterns.toTypedArray(), false)
+    override fun handleSyncedStateUpdate(state: HexGridSyncedState) {
+        console.log("STATE", state)
+        val resolvedPatterns = stateToResolvedPatterns(state)
+        hexGrid.setPatterns(resolvedPatterns, false)
     }
 
     override fun handleReceiveMsg(msg: BackendToHexGridMsg) {
@@ -73,10 +78,12 @@ object HexGridWebView :
                 gl,
                 settings,
                 DEFAULT_PATTERN_TYPE,
-                { syncedState = syncedState.copy(patterns = it.toList()) },
-                syncedState.patterns.toTypedArray()
+                { syncedState = copyResolvedPatternsToState(syncedState, it) },
+                arrayOf()
             )
         )
+        val initialPatterns = stateToResolvedPatterns(syncedState)
+        hexGrid.setPatterns(initialPatterns, false)
 
         // set up event handlers
         var mouseX = 0.0
@@ -117,10 +124,29 @@ object HexGridWebView :
             window.requestAnimationFrame(::handleAnimationFrame)
         }
 
+        hexGrid.width
 
         // attach canvas and start render loop
         targetElement.append(canvas)
         window.requestAnimationFrame(::handleAnimationFrame)
+    }
+
+
+    private fun stateToResolvedPatterns(state: HexGridSyncedState): Array<ResolvedPattern> {
+        val patternData = state.patternData
+        return if (patternData != null) {
+            state.patterns.zip(patternData).map { ResolvedPattern(HexPattern(it.second.startDir, it.first.angles), it.second.origin, DEFAULT_PATTERN_TYPE) }
+        } else {
+            val unresolvedPatterns = hexGrid.layoutPatterns(state.patterns.toTypedArray())
+            console.log("PAT", unresolvedPatterns)
+            unresolvedPatterns.map { ResolvedPattern(it.pattern, it.origin, DEFAULT_PATTERN_TYPE) }.toList()
+        }.toTypedArray()
+    }
+
+    private fun copyResolvedPatternsToState(state: HexGridSyncedState, resolvedPatterns: Array<ResolvedPattern>): HexGridSyncedState {
+        val patterns = resolvedPatterns.map(ResolvedPattern::pattern)
+        val patternData = resolvedPatterns.map {HexGridSyncedState.PatternData(it.origin, it.pattern.startDir, it.pattern.anglesSignature())}
+        return state.copy(patterns = patterns, patternData = patternData)
     }
 
 

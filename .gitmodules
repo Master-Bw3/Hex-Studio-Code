@@ -1,3 +1,4 @@
 [submodule "HexTools"]
 	path = HexToolsJs
-	url = https://github.com/object-Object/HexTools.git
+	url = https://github.com/Master-Bw3/HexTools.git
+	branch = layout

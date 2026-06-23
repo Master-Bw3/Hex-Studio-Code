@@ -3,13 +3,14 @@
 
 package hextools.renderer
 
+import js.generator.Generator
 import kotlinx.js.JsPlainObject
 import org.khronos.webgl.WebGLRenderingContext
 
 @JsPlainObject
-external interface HexCoord {
-    val q: Int
-    val r: Int
+public external interface HexCoord {
+    public val q: Int
+    public val r: Int
 }
 
 @JsName("HexAngle")
@@ -18,115 +19,124 @@ internal external val _hexAngles: dynamic
 @JsName("HexDir")
 internal external val _hexDirs: dynamic
 
-external class HexPattern(val startDir: HexDir, val angles: Array<HexAngle> = definedExternally) {
-    fun tryAppendDir(newDir: HexDir): Boolean
+public external val angleToLetter: AngleToLetterMap
 
-    fun finalDir(): HexDir
+public external class HexPattern(public val startDir: HexDir, public val angles: Array<HexAngle> = definedExternally) {
+    public fun tryAppendDir(newDir: HexDir): Boolean
 
-    fun anglesSignature(): String
+    public fun finalDir(): HexDir
 
-    fun toShorthand(): String
+    public fun anglesSignature(): String
+
+    public fun toShorthand(): String
 
     override fun toString(): String
 }
 
 @JsPlainObject
-external interface ResolvedPattern {
-    val pattern: HexPattern
-    val origin: HexCoord
-    val type: ResolvedPatternType
+public external interface UnresolvedPattern {
+    public val pattern: HexPattern
+    public val origin: HexCoord
 }
 
 @JsPlainObject
-external interface ResolvedPatternType {
-    val color: RGBColor
-    val fadeColor: RGBColor
-    val success: Boolean
+public external interface ResolvedPattern {
+    public val pattern: HexPattern
+    public val origin: HexCoord
+    public val type: ResolvedPatternType
+}
+
+@JsPlainObject
+public external interface ResolvedPatternType {
+    public val color: RGBColor
+    public val fadeColor: RGBColor
+    public val success: Boolean
 
 }
 
 @JsPlainObject
-external interface NamedResolvedPatternType : ResolvedPatternType {
-    val name: String
+public external interface NamedResolvedPatternType : ResolvedPatternType {
+    public val name: String
 }
 
 @JsPlainObject
-external interface GuiSpellcastingSettings {
-    var guiScale: Double
-    var gridZoom: Double
-    var enableZappyPoints: Boolean
-    var zappyVariance: Double
-    var ctrlTogglesOffStrokeOrder: Boolean
-    var dotsMode: DotsMode
-    var mouseDotsRadius: Double
-    var clickingTogglesDrawing: Boolean
-    var zappyOnShake: Boolean
-    var shakeAction: ShakeAction
+public external interface GuiSpellcastingSettings {
+    public var guiScale: Double
+    public var gridZoom: Double
+    public var enableZappyPoints: Boolean
+    public var zappyVariance: Double
+    public var ctrlTogglesOffStrokeOrder: Boolean
+    public var dotsMode: DotsMode
+    public var mouseDotsRadius: Double
+    public var clickingTogglesDrawing: Boolean
+    public var zappyOnShake: Boolean
+    public var shakeAction: ShakeAction
 }
 
 @JsPlainObject
-external interface GuiSpellcastingParams {
-    val gl: WebGLRenderingContext
-    val settings: GuiSpellcastingSettings
-    val patternType: ResolvedPatternType
-    val onPatternsChange: ((Array<ResolvedPattern>) -> dynamic)?
-    val patterns: Array<ResolvedPattern>
+public external interface GuiSpellcastingParams {
+    public val gl: WebGLRenderingContext
+    public val settings: GuiSpellcastingSettings
+    public val patternType: ResolvedPatternType
+    public val onPatternsChange: ((Array<ResolvedPattern>) -> dynamic)?
+    public val patterns: Array<ResolvedPattern>
 }
 
 @JsPlainObject
-external interface MousePos {
-    val mouseX: Double
-    val mouseY: Double
+public external interface MousePos {
+    public val mouseX: Double
+    public val mouseY: Double
 }
 
 @JsPlainObject
-external interface RenderParams {
-    val mouseX: Double
-    val mouseY: Double
-    val isCtrlDown: Boolean
-    val timestamp: dynamic //DOMHighResTimeStamp
-    val zappyMultiplier: Double
+public external interface RenderParams {
+    public val mouseX: Double
+    public val mouseY: Double
+    public val isCtrlDown: Boolean
+    public val timestamp: dynamic //DOMHighResTimeStamp
+    public val zappyMultiplier: Double
 }
 
 @JsPlainObject
-external interface GetDefaultSettingsParams {
-    val istouchscreen: Boolean
+public external interface GetDefaultSettingsParams {
+    public val istouchscreen: Boolean
 }
 
 @JsName("GuiSpellcasting")
-external class GuiSpellCasting(params: GuiSpellcastingParams) {
-    val width: Double
-    val height: Double
-    val hexSize: Double
-    val coordsOffset: Double
+public external class GuiSpellCasting(params: GuiSpellcastingParams) {
+    public val width: Double
+    public val height: Double
+    public val hexSize: Double
+    public val coordsOffset: Double
 
-    fun scaleMousePos(mousePos: MousePos): MousePos
-    fun scaleValue(value: Double): Double
-    fun addPattern(resolvedPattern: ResolvedPattern)
-    fun setPatterns(resolvedPatterns: Array<ResolvedPattern>, notify: Boolean)
-    fun mouseClicked(rawMousePos: MousePos)
-    fun mouseMoved(rawMousePos: MousePos)
-    fun mouseDragged(rawMousePos: MousePos)
-    fun mouseReleased(rawMousePos: MousePos)
-    fun mouseCanceled()
-    fun render(renderParams: RenderParams)
-    fun coordToPx(coord: HexCoord)
-    fun pxToCoord(px: Array<Float>)
+    public fun scaleMousePos(mousePos: MousePos): MousePos
+    public fun scaleValue(value: Double): Double
+    public fun addPattern(resolvedPattern: ResolvedPattern)
+    public fun layoutPatterns(patterns: Array<HexPattern>): Generator<UnresolvedPattern, Any, Any>
+    public fun setPatterns(resolvedPatterns: Array<ResolvedPattern>, notify: Boolean)
+    public fun mouseClicked(rawMousePos: MousePos)
+    public fun mouseMoved(rawMousePos: MousePos)
+    public fun mouseDragged(rawMousePos: MousePos)
+    public fun mouseReleased(rawMousePos: MousePos)
+    public fun mouseCanceled()
+    public fun render(renderParams: RenderParams)
+    public fun coordToPx(coord: HexCoord)
+    public fun pxToCoord(px: Array<Float>)
 
-    companion object {
-        fun getDefaultSettings(params: GetDefaultSettingsParams): GuiSpellcastingSettings
+    public companion object {
+        public fun getDefaultSettings(params: GetDefaultSettingsParams): GuiSpellcastingSettings
     }
 }
 
-external object PATTERN_TYPES {
-    val Evaaluated: NamedResolvedPatternType
-    val Escaped: NamedResolvedPatternType
-    val Undone: NamedResolvedPatternType
-    val Errored: NamedResolvedPatternType
-    val Invalid: NamedResolvedPatternType
-    val Unresolved: NamedResolvedPatternType
+public external object PATTERN_TYPES {
+    public val Evaaluated: NamedResolvedPatternType
+    public val Escaped: NamedResolvedPatternType
+    public val Undone: NamedResolvedPatternType
+    public val Errored: NamedResolvedPatternType
+    public val Invalid: NamedResolvedPatternType
+    public val Unresolved: NamedResolvedPatternType
 }
 
-external val PATTERN_TYPES_VALUES: Array<NamedResolvedPatternType>
+public external val PATTERN_TYPES_VALUES: Array<NamedResolvedPatternType>
 
-external val DEFAULT_PATTERN_TYPE: NamedResolvedPatternType
+public external val DEFAULT_PATTERN_TYPE: NamedResolvedPatternType

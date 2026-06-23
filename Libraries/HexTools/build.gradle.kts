@@ -15,6 +15,8 @@ repositories {
 
 
 kotlin {
+    explicitApi()
+
     js {
         nodejs {}
         binaries.executable()
@@ -25,6 +27,7 @@ kotlin {
             implementation(npm(rootProject.file("HexToolsJs/packages/@hextools/renderer")))
             api(libs.kendec)
             api(libs.kotlinUnion)
+            api(kotlinWrappers.js)
         }
     }
 }

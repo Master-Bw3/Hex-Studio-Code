@@ -6,9 +6,9 @@ package hextools.renderer
 import kotlinx.js.JsPlainObject
 
 @JsPlainObject
-external interface RGBColor {
-    val r: Double
-    val g: Double
-    val b: Double
+public external interface RGBColor {
+    public val r: Double
+    public val g: Double
+    public val b: Double
 
 }

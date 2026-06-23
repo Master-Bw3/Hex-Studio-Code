@@ -15,7 +15,7 @@ abstract class SyncedCustomTextEditor<SyncedStateType, SendToWebViewMsgType, Rec
     val document: TextDocument,
     val webviewPanel: WebviewPanel,
     val token: CancellationToken,
-    val context: ExtensionContext
+    val context: ExtensionContext,
 ) {
     abstract val pageContent: String
     abstract val sendToWebViewMsgEndec: Endec<SendToWebViewMsgType>
@@ -47,7 +47,7 @@ abstract class SyncedCustomTextEditor<SyncedStateType, SendToWebViewMsgType, Rec
         webview.postMessage(Json.encodeToString(encoded))
     }
 
-    protected fun recieveMessage(encodedMsg: Any) {
+    protected fun receiveMessage(encodedMsg: Any) {
         val msg = wrappedReceiveFromWebViewMsgEndec.decodeFully(
             JsonDeserializer::of, Json.parseToJsonElement(encodedMsg as String)
         )
@@ -72,7 +72,7 @@ abstract class SyncedCustomTextEditor<SyncedStateType, SendToWebViewMsgType, Rec
         webview.html = pageContent
 
         // handle messages sent from web view
-        webview.onDidReceiveMessage(this::recieveMessage)
+        webview.onDidReceiveMessage(this::receiveMessage)
 
         // handle document edits
         val changeDocumentSubscription = onDidChangeTextDocument({

@@ -14,8 +14,8 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
-
     maven("https://maven.trans.fish/releases/")
+    maven("https://central.sonatype.com/repository/maven-snapshots")
 }
 
 
@@ -95,11 +95,14 @@ kotlin {
             implementation(project(":Libraries:VSCode"))
             implementation(project(":Libraries:HexTools"))
             implementation(project(":Libraries:HexxyApi"))
+            implementation(libs.kotlinx.html)
             implementation(libs.kendec)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.okio)
             implementation(libs.betterParse)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kompress)
+            implementation(kotlinWrappers.js)
 
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }

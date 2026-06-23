@@ -5,6 +5,7 @@ import hexxyApi.BookOfHexxyApi
 import hexxyApi.HexDebugApi
 import hexxyApi.HexxyRegistry
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
@@ -23,8 +24,7 @@ val hexDebugApi = HexDebugApi("https://hexbug.hexxy.media")
 
 @JsExport
 fun activate(context: ExtensionContext) = CoroutineScope(Dispatchers.Default).launch {
-    val bookOfHexxyRegistry = async { bookOfHexxyApi.getData(hexVersion) }
-
+    val bookOfHexxyRegistry: Deferred<HexxyRegistry?> = async { bookOfHexxyApi.getData(hexVersion) }
 
     val disposable = registerCommand("hex-studio-code.helloWorld", {
         val hexdir = HexPattern(HexDirs.NORTH_EAST, arrayOf(HexAngles.LEFT))
