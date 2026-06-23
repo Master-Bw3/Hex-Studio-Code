@@ -92,7 +92,7 @@ class HexGridEditorProvider(
         }
 
         override fun saveStateToDocument(state: HexGridSyncedState, document: TextDocument) {
-            val code = state.patterns.asString(hexxyRegistry::getActionBySignature)
+            val code = state.patterns.joinToString("\n") { it.asString(hexxyRegistry::getActionBySignature) }
 
             val gridState = state.patternData
             val gridStateString = gridState?.let {

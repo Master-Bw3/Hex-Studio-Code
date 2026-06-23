@@ -18,6 +18,7 @@ import kotlinx.html.js.canvas
 import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.events.WheelEvent
 import shared.BackendToHexGridMsg
 import shared.HexGridToBackendMsg
 import shared.HexGridSyncedState
@@ -109,6 +110,20 @@ object HexGridWebView :
             hexGrid.mouseCanceled()
         }
 
+        canvas.addEventListener("wheel", handler@{
+            val event = it as WheelEvent
+            if (!event.ctrlKey) return@handler
+
+            event.preventDefault()
+            if (event.deltaY < 0) {
+                settings.gridZoom /= 1.1
+                settings.guiScale *= 1.1
+            } else {
+                settings.gridZoom *= 1.1
+                settings.guiScale /= 1.1
+            }
+        })
+
         // render loop
         fun handleAnimationFrame(timestamp: Double) {
             maybeResizeCanvas(canvas, gl)
@@ -135,7 +150,13 @@ object HexGridWebView :
     private fun stateToResolvedPatterns(state: HexGridSyncedState): Array<ResolvedPattern> {
         val patternData = state.patternData
         return if (patternData != null) {
-            state.patterns.zip(patternData).map { ResolvedPattern(HexPattern(it.second.startDir, it.first.angles), it.second.origin, DEFAULT_PATTERN_TYPE) }
+            state.patterns.zip(patternData).map {
+                ResolvedPattern(
+                    HexPattern(it.second.startDir, it.first.angles),
+                    it.second.origin,
+                    DEFAULT_PATTERN_TYPE
+                )
+            }
         } else {
             val unresolvedPatterns = hexGrid.layoutPatterns(state.patterns.toTypedArray())
             console.log("PAT", unresolvedPatterns)
@@ -143,9 +164,18 @@ object HexGridWebView :
         }.toTypedArray()
     }
 
-    private fun copyResolvedPatternsToState(state: HexGridSyncedState, resolvedPatterns: Array<ResolvedPattern>): HexGridSyncedState {
+    private fun copyResolvedPatternsToState(
+        state: HexGridSyncedState,
+        resolvedPatterns: Array<ResolvedPattern>
+    ): HexGridSyncedState {
         val patterns = resolvedPatterns.map(ResolvedPattern::pattern)
-        val patternData = resolvedPatterns.map {HexGridSyncedState.PatternData(it.origin, it.pattern.startDir, it.pattern.anglesSignature())}
+        val patternData = resolvedPatterns.map {
+            HexGridSyncedState.PatternData(
+                it.origin,
+                it.pattern.startDir,
+                it.pattern.anglesSignature()
+            )
+        }
         return state.copy(patterns = patterns, patternData = patternData)
     }
 
