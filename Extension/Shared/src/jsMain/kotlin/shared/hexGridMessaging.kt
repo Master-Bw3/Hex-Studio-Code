@@ -7,21 +7,23 @@ import io.github.master_bw3.kendec.PrimitiveEndecs
 import io.github.master_bw3.kendec.StructEndec
 import io.github.master_bw3.kendec.dispatchedStructEndecOf
 import io.github.master_bw3.kendec.impl.StructEndecBuilder
+import io.github.master_bw3.kendec.unitEndecOf
+import shared.BackendToHexGridMsg.SortMsg
 
 sealed interface BackendToHexGridMsg {
 
     companion object {
         private enum class MsgType {
-            DUMMY_MSG,
+            SORT_MSG,
         }
 
         private val variants =
             mapOf(
-                MsgType.DUMMY_MSG to DummyMsg.ENDEC,
+                MsgType.SORT_MSG to SortMsg.ENDEC,
             )
 
         private fun instanceToVariant(msg: BackendToHexGridMsg) = when (msg) {
-            is DummyMsg -> MsgType.DUMMY_MSG
+            is SortMsg -> MsgType.SORT_MSG
         }
 
         val ENDEC: StructEndec<BackendToHexGridMsg> =
@@ -32,12 +34,9 @@ sealed interface BackendToHexGridMsg {
             )
     }
 
-    data class DummyMsg(val fakeVal: Boolean) : BackendToHexGridMsg {
+    class SortMsg : BackendToHexGridMsg {
         companion object {
-            val ENDEC = StructEndecBuilder.of(
-                PrimitiveEndecs.BOOLEAN.fieldOf("fake_val", DummyMsg::fakeVal),
-                ::DummyMsg
-            )
+            val ENDEC = unitEndecOf(::SortMsg)
         }
     }
 }

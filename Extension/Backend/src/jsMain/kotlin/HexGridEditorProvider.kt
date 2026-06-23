@@ -4,6 +4,9 @@ import dev.karmakrafts.kompress.deflate.Inflater
 import hexparser.HexParser
 import hexparser.Program
 import hexparser.toPatternList
+import hextools.renderer.HexAngles
+import hextools.renderer.HexDirs
+import hextools.renderer.HexPattern
 import hexxyApi.HexxyRegistry
 import io.github.master_bw3.kendec.Endec
 import io.github.master_bw3.kendec.format.buffer.BufferDeserializer
@@ -24,6 +27,7 @@ import shared.HexGridToBackendMsg
 import vscode.CancellationToken
 import vscode.CustomTextEditorProvider
 import vscode.Disposable
+import vscode.Event
 import vscode.ExtensionContext
 import vscode.Position
 import vscode.Range
@@ -31,14 +35,22 @@ import vscode.TextDocument
 import vscode.Uri
 import vscode.WebviewPanel
 import vscode.WorkspaceEdit
+import vscode.commands.registerCommand
 import vscode.window.registerCustomEditorProvider
+import vscode.window.showErrorMessage
+import vscode.window.showInformationMessage
 import vscode.workspace.applyEdit
 import kotlin.io.encoding.Base64
+import kotlin.properties.Delegates.observable
+import kotlin.reflect.KProperty
 
 class HexGridEditorProvider(
     val context: ExtensionContext,
     val hexxyRegistry: HexxyRegistry,
 ) : CustomTextEditorProvider {
+    var activeEditor: HexGridEditor? = null
+        private set
+
     override fun resolveCustomTextEditor(
         document: TextDocument,
         webviewPanel: WebviewPanel,
@@ -46,6 +58,7 @@ class HexGridEditorProvider(
     ) {
         val editor = HexGridEditor(document, webviewPanel, token)
         editor.init()
+        openHexGridEditors.add(editor)
     }
 
     inner class HexGridEditor(
@@ -58,6 +71,14 @@ class HexGridEditorProvider(
         token,
         context
     ) {
+
+        init {
+            updateActiveWebviewPanel()
+
+            webviewPanel.onDidChangeViewState({
+                updateActiveWebviewPanel()
+            })
+        }
 
         override val sendToWebViewMsgEndec: Endec<BackendToHexGridMsg> = BackendToHexGridMsg.ENDEC
         override val receiveFromWebViewMsgEndec: Endec<HexGridToBackendMsg> = HexGridToBackendMsg.ENDEC
@@ -124,8 +145,6 @@ class HexGridEditorProvider(
                 Program(listOf())
             }
 
-            console.log(ast)
-
             val patterns = ast.toPatternList(hexxyRegistry)
 
             val dataStrComment = document.lineAt(0).text
@@ -151,7 +170,21 @@ class HexGridEditorProvider(
         }
 
         override fun dispose() {
+            if (webviewPanel == this@HexGridEditorProvider.activeEditor) {
+                this@HexGridEditorProvider.activeEditor = null
+            }
+        }
 
+        fun sort() {
+            sendMessage(BackendToHexGridMsg.SortMsg())
+        }
+
+        private fun updateActiveWebviewPanel() {
+            if (webviewPanel.active) {
+                this@HexGridEditorProvider.activeEditor = this
+            } else if (webviewPanel == this@HexGridEditorProvider.activeEditor?.webviewPanel) {
+                this@HexGridEditorProvider.activeEditor = null
+            }
         }
     }
 
@@ -164,6 +197,19 @@ class HexGridEditorProvider(
             hexxyRegistry: Deferred<HexxyRegistry?>,
         ): Disposable {
             val provider = HexGridEditorProvider(context, hexxyRegistry.await()!!)
+
+            val sortCommand = registerCommand("hex-studio-code.sortPatterns", {
+                val editor = provider.activeEditor
+                if (editor != null) {
+                    provider.activeEditor?.sort()
+                } else {
+                    showErrorMessage("Failed to sort patterns: no hex grid is in focus")
+                }
+                Unit
+            })
+
+            context.subscriptions.asDynamic().push(sortCommand)
+
             return registerCustomEditorProvider(
                 VIEW_TYPE,
                 provider

@@ -43,8 +43,8 @@ kotlin {
                 "contributes" to mapOf(
                     "commands" to listOf(
                         mapOf(
-                            "command" to "hex-studio-code.helloWorld",
-                            "title" to "Hello World"
+                            "command" to "hex-studio-code.sortPatterns",
+                            "title" to "Sort Patterns"
                         )
                     ),
                     "customEditors" to listOf(
@@ -52,6 +52,7 @@ kotlin {
                             "viewType" to "hex-studio-code.hexcasting",
                             "displayName" to "Hex Grid",
                             "selector" to listOf(
+                                mapOf("filenamePattern" to "*.hexpattern"),
                                 mapOf("filenamePattern" to "*.hexcasting"),
                                 mapOf("filenamePattern" to "*.hexagon")
                             ),
@@ -139,7 +140,6 @@ tasks.named<ProcessResources>("jsProcessResources") {
 //        logger.info("Installing VS Code extension into $destinationDir")
 //    }
 //}
-
 
 
 tasks.register<Exec>("debugExtension") {

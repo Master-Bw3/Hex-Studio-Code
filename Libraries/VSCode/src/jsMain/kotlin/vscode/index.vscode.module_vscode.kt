@@ -710,6 +710,7 @@ external open class RelativePattern {
     constructor(base: String, pattern: String)
 }
 
+@JsPlainObject
 external interface DocumentFilter {
     var language: String?
         get() = definedExternally

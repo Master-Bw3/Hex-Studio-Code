@@ -9,6 +9,7 @@ import hextools.renderer.MousePos
 import hextools.renderer.RenderParams
 import hextools.renderer.ResolvedPattern
 import io.github.master_bw3.kendec.Endec
+import js.iterable.toArray
 import js.iterable.toList
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -38,13 +39,14 @@ object HexGridWebView :
     lateinit var hexGrid: GuiSpellCasting
 
     override fun handleSyncedStateUpdate(state: HexGridSyncedState) {
-        console.log("STATE", state)
         val resolvedPatterns = stateToResolvedPatterns(state)
         hexGrid.setPatterns(resolvedPatterns, false)
     }
 
     override fun handleReceiveMsg(msg: BackendToHexGridMsg) {
-
+        when (msg) {
+            is BackendToHexGridMsg.SortMsg -> sort()
+        }
     }
 
     override fun init() {
@@ -92,12 +94,16 @@ object HexGridWebView :
         var mouseDown = false
 
         canvas.onpointerdown = {
+            if (it.buttons == 2.toShort()) it.preventDefault()
+
             mouseDown = true
-            if (!it.shiftKey) {
+            if (!it.ctrlKey) {
                 hexGrid.mouseClicked(MousePos(mouseX, mouseY))
             }
         }
         canvas.onpointerup = {
+            if (it.buttons == 2.toShort()) it.preventDefault()
+
             mouseDown = false
             hexGrid.mouseReleased(MousePos(mouseX, mouseY))
         }
@@ -107,8 +113,8 @@ object HexGridWebView :
             mouseX = it.offsetX
             mouseY = it.offsetY
             val mousePos = MousePos(mouseX, mouseY)
-            if (mouseDown && it.shiftKey) {
-                hexGrid.pan(arrayOf((mouseX - prevMouseX) / settings.guiScale, (mouseY - prevMouseY) / settings.guiScale))
+            if (mouseDown && it.ctrlKey) {
+                hexGrid.pan(arrayOf(mouseX - prevMouseX, mouseY - prevMouseY))
             } else if (mouseDown) {
                 hexGrid.mouseDragged(mousePos)
             } else {
@@ -123,15 +129,19 @@ object HexGridWebView :
         canvas.addEventListener("wheel", handler@{
             val event = it as WheelEvent
             if (!event.ctrlKey) return@handler
-
             event.preventDefault()
-            if (event.deltaY < 0) {
-                settings.gridZoom /= 1.1
-                settings.guiScale *= 1.1
-            } else {
-                settings.gridZoom *= 1.1
-                settings.guiScale /= 1.1
-            }
+
+            val offset = hexGrid.coordsOffset.map { it * settings.guiScale }
+            val zoomFactor = if (event.deltaY < 0) 1.1 else 1 / 1.1
+
+            hexGrid.pan(
+                arrayOf(
+                    (event.offsetX - offset[0]) * (1 - zoomFactor),
+                    (event.offsetY - offset[1]) * (1 - zoomFactor),
+                )
+            )
+            settings.gridZoom /= zoomFactor
+            settings.guiScale *= zoomFactor
         })
 
         // render loop
@@ -169,9 +179,16 @@ object HexGridWebView :
             }
         } else {
             val unresolvedPatterns = hexGrid.layoutPatterns(state.patterns.toTypedArray())
-            console.log("PAT", unresolvedPatterns)
             unresolvedPatterns.map { ResolvedPattern(it.pattern, it.origin, DEFAULT_PATTERN_TYPE) }.toList()
         }.toTypedArray()
+    }
+
+    private fun sort() {
+        val unresolvedPatterns = hexGrid.layoutPatterns(syncedState.patterns.toTypedArray())
+        val resolvedPatterns =
+            unresolvedPatterns.map { ResolvedPattern(it.pattern, it.origin, DEFAULT_PATTERN_TYPE) }.toList()
+                .toTypedArray()
+        hexGrid.setPatterns(resolvedPatterns, true)
     }
 
     private fun copyResolvedPatternsToState(

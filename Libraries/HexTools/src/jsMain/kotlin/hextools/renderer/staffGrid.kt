@@ -107,7 +107,7 @@ public external class GuiSpellCasting(params: GuiSpellcastingParams) {
     public val width: Double
     public val height: Double
     public val hexSize: Double
-    public val coordsOffset: Double
+    public val coordsOffset: Array<Double>
 
     public fun scaleMousePos(mousePos: MousePos): MousePos
     public fun scaleValue(value: Double): Double
@@ -117,7 +117,9 @@ public external class GuiSpellCasting(params: GuiSpellcastingParams) {
     public fun mouseClicked(rawMousePos: MousePos)
     public fun mouseMoved(rawMousePos: MousePos)
     public fun mouseDragged(rawMousePos: MousePos)
-    public fun pan(offset: Array<Number>)
+    public fun pan(offset: Array<Double>)
+    public fun getOffset(): Array<Double>
+    public fun setOffset(offset: Array<Double>)
     public fun mouseReleased(rawMousePos: MousePos)
     public fun mouseCanceled()
     public fun render(renderParams: RenderParams)

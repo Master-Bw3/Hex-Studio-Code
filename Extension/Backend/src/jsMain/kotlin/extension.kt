@@ -10,9 +10,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import vscode.CancellationToken
+import vscode.DocumentFilter
+import vscode.DocumentFormattingEditProvider
 import vscode.ExtensionContext
 import vscode.ExtensionMode
+import vscode.FormattingOptions
+import vscode.TextDocument
 import vscode.Uri
+import vscode.WebviewPanel
 import vscode.commands.registerCommand
 import vscode.window.showInformationMessage
 
@@ -21,17 +27,12 @@ const val hexVersion = "latest/main"
 val bookOfHexxyApi = BookOfHexxyApi("https://book.hexxy.media")
 val hexDebugApi = HexDebugApi("https://hexbug.hexxy.media")
 
+val openHexGridEditors: MutableSet<HexGridEditorProvider.HexGridEditor> = mutableSetOf()
 
 @JsExport
 fun activate(context: ExtensionContext) = CoroutineScope(Dispatchers.Default).launch {
     val bookOfHexxyRegistry: Deferred<HexxyRegistry?> = async { bookOfHexxyApi.getData(hexVersion) }
 
-    val disposable = registerCommand("hex-studio-code.helloWorld", {
-        val hexdir = HexPattern(HexDirs.NORTH_EAST, arrayOf(HexAngles.LEFT))
-        showInformationMessage("Hello World from ${hexdir}!")
-    })
-
-    context.subscriptions.asDynamic().push(disposable)
     context.subscriptions.asDynamic().push(HexGridEditorProvider.register(context, bookOfHexxyRegistry))
 }.let { }
 

@@ -26,16 +26,16 @@ fun cssVar(name: String): String {
 class MockWebViewApi<T>(private var state: T) : WebviewApi<T> {
 
     override fun postMessage(message: Any) {
-        console.log("posted message:", message)
+        console.info("posted message:", message)
     }
 
     override fun getState(): T {
-        console.log("retrieved state:", state)
+        console.info("retrieved state:", state)
         return state
     }
 
     override fun setState(newState: T): T {
-        console.log("set state:", newState)
+        console.info("set state:", newState)
 
         this.state = newState
         return this.state

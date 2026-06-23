@@ -78,10 +78,14 @@ abstract class SyncedCustomTextEditor<SyncedStateType, SendToWebViewMsgType, Rec
         val changeDocumentSubscription = onDidChangeTextDocument({
             syncToWebView()
         })
+        val changeViewSubscription = webviewPanel.onDidChangeViewState({
+            syncToWebView()
+        })
 
         // dispose disposables
         webviewPanel.onDidDispose({
             changeDocumentSubscription.dispose()
+            changeViewSubscription.dispose()
             dispose()
         })
 
