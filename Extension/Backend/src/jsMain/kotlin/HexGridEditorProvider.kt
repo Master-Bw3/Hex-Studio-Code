@@ -190,7 +190,9 @@ class HexGridEditorProvider(
 
 
     companion object {
-        private const val VIEW_TYPE = "hex-studio-code.hexcasting"
+        private const val VIEW_TYPE = "hexStudioCode.hexGrid"
+
+        private var editorId = 0
 
         suspend fun register(
             context: ExtensionContext,
@@ -198,7 +200,7 @@ class HexGridEditorProvider(
         ): Disposable {
             val provider = HexGridEditorProvider(context, hexxyRegistry.await()!!)
 
-            val sortCommand = registerCommand("hex-studio-code.sortPatterns", {
+            val sortCommand = registerCommand("hexStudioCode.sortPatterns", {
                 val editor = provider.activeEditor
                 if (editor != null) {
                     provider.activeEditor?.sort()
@@ -207,8 +209,22 @@ class HexGridEditorProvider(
                 }
                 Unit
             })
-
             context.subscriptions.asDynamic().push(sortCommand)
+
+            val newGridCommand = registerCommand("hexStudioCode.hexGrid.new", callback@{
+                val workspaceFolders = vscode.workspace.workspaceFolders
+                if (workspaceFolders.isNullOrEmpty()) {
+                    vscode.window.showErrorMessage("Creating a new hex grid requires opening a workspace")
+                    return@callback Unit
+                }
+
+                val uri = Uri.joinPath(workspaceFolders[0].uri, "new-${editorId++}.hexpattern")
+                .with(js("{ scheme: \"untitled\" }"))
+
+                vscode.commands.executeCommand<Unit>("vscode.openWith", uri, VIEW_TYPE)
+            })
+            context.subscriptions.asDynamic().push(newGridCommand)
+
 
             return registerCustomEditorProvider(
                 VIEW_TYPE,

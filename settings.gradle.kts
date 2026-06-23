@@ -38,7 +38,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "hex-studio-code"
+rootProject.name = "hexStudioCode"
 
 include(":Libraries:HexTools")
 include(":Libraries:VSCode")

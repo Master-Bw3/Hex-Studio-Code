@@ -1,8 +1,6 @@
 <component name="ArtifactManager">
   <artifact type="jar" name="HexTools-js-1.0-SNAPSHOT">
     <output-path>$PROJECT_DIR$/Libraries/HexTools/build/libs</output-path>
-    <root id="archive" name="HexTools-js-1.0-SNAPSHOT.jar">
-      <element id="module-output" name="hex-studio-code.Libraries.HexTools.jsMain" />
-    </root>
+    <root id="archive" name="HexTools-js-1.0-SNAPSHOT.jar" />
   </artifact>
 </component>

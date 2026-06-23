@@ -1,8 +1,6 @@
 <component name="ArtifactManager">
   <artifact type="jar" name="Backend-js-1.0-SNAPSHOT">
     <output-path>$PROJECT_DIR$/Extension/Backend/build/libs</output-path>
-    <root id="archive" name="Backend-js-1.0-SNAPSHOT.jar">
-      <element id="module-output" name="hex-studio-code.Extension.Backend.jsMain" />
-    </root>
+    <root id="archive" name="Backend-js-1.0-SNAPSHOT.jar" />
   </artifact>
 </component>

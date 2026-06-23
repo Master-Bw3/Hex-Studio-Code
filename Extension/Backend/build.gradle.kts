@@ -30,7 +30,7 @@ kotlin {
 
 
         compilations["main"].packageJson {
-            name = "hex-studio-code-extension"
+            name = "hexStudioCode-extension"
             customField("displayName" to "Hex Studio Code")
             customField("description" to "My first extension")
             customField("publisher" to "todo-change-this")
@@ -43,13 +43,17 @@ kotlin {
                 "contributes" to mapOf(
                     "commands" to listOf(
                         mapOf(
-                            "command" to "hex-studio-code.sortPatterns",
+                            "command" to "hexStudioCode.sortPatterns",
                             "title" to "Sort Patterns"
+                        ),
+                        mapOf(
+                            "command" to "hexStudioCode.hexGrid.new",
+                            "title" to "Open New Hex Grid"
                         )
                     ),
                     "customEditors" to listOf(
                         mapOf(
-                            "viewType" to "hex-studio-code.hexcasting",
+                            "viewType" to "hexStudioCode.hexGrid",
                             "displayName" to "Hex Grid",
                             "selector" to listOf(
                                 mapOf("filenamePattern" to "*.hexpattern"),

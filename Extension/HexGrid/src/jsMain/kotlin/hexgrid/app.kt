@@ -19,6 +19,7 @@ import kotlinx.html.js.canvas
 import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.events.KeyboardEvent
 import org.w3c.dom.events.WheelEvent
 import shared.BackendToHexGridMsg
 import shared.HexGridToBackendMsg
@@ -34,7 +35,6 @@ object HexGridWebView :
     override val receiveFromExtensionMsgEnded: Endec<BackendToHexGridMsg> = BackendToHexGridMsg.ENDEC
     override val sendToExtensionMsgEndec: Endec<HexGridToBackendMsg> = HexGridToBackendMsg.ENDEC
     override val syncedStateEndec: Endec<HexGridSyncedState> = HexGridSyncedState.ENDEC
-
 
     lateinit var hexGrid: GuiSpellCasting
 
@@ -85,8 +85,8 @@ object HexGridWebView :
                 arrayOf()
             )
         )
-        val initialPatterns = stateToResolvedPatterns(syncedState)
-        hexGrid.setPatterns(initialPatterns, false)
+//        val initialPatterns = stateToResolvedPatterns(syncedState)
+//        hexGrid.setPatterns(initialPatterns, false)
 
         // set up event handlers
         var mouseX = 0.0
@@ -126,9 +126,8 @@ object HexGridWebView :
             hexGrid.mouseCanceled()
         }
 
-        canvas.addEventListener("wheel", handler@{
-            val event = it as WheelEvent
-            if (!event.ctrlKey) return@handler
+        canvas.onwheel = handler@{ event ->
+            if (!event.ctrlKey) return@handler Unit
             event.preventDefault()
 
             val offset = hexGrid.coordsOffset.map { it * settings.guiScale }
@@ -142,6 +141,21 @@ object HexGridWebView :
             )
             settings.gridZoom /= zoomFactor
             settings.guiScale *= zoomFactor
+        }
+
+        document.addEventListener("keydown", {
+            val event = it as KeyboardEvent
+
+            if (event.key == "d") {
+                val patternToRemove = hexGrid.selectPattern(arrayOf(
+                    mouseX,
+                    mouseY,
+                ))
+                if (patternToRemove !== null) {
+                    val patterns = hexGrid.getPatterns().filter { it !== patternToRemove }.toTypedArray()
+                    hexGrid.setPatterns(patterns, true)
+                }
+            }
         })
 
         // render loop

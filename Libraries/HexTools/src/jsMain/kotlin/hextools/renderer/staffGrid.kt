@@ -114,6 +114,8 @@ public external class GuiSpellCasting(params: GuiSpellcastingParams) {
     public fun addPattern(resolvedPattern: ResolvedPattern)
     public fun layoutPatterns(patterns: Array<HexPattern>): Generator<UnresolvedPattern, Any, Any>
     public fun setPatterns(resolvedPatterns: Array<ResolvedPattern>, notify: Boolean)
+    public fun getPatterns(): Array<ResolvedPattern>
+    public fun selectPattern(offset: Array<Double>): ResolvedPattern?
     public fun mouseClicked(rawMousePos: MousePos)
     public fun mouseMoved(rawMousePos: MousePos)
     public fun mouseDragged(rawMousePos: MousePos)
