@@ -61,7 +61,6 @@ abstract class SyncedCustomTextEditor<SyncedStateType, SendToWebViewMsgType, Rec
     fun syncToWebView() {
         val encoded = wrappedSendToWebViewMsgEndec
             .encodeFully(JsonSerializer::of, Either.Left(loadStateFromDocument(this.document)))
-
         webview.postMessage(Json.encodeToString(encoded))
     }
 

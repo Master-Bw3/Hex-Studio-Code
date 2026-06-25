@@ -13,6 +13,7 @@ betterParse = "0.4.4"
 resources = "0.15.0"
 ktor = "3.5.0"
 kompress = "2.1.0"
+svg4kt = "0.1.0"
 
 [bundles]
 ktor-client = ["ktor-client-core", "ktor-client-js", "ktor-kotlinx-json", "ktor-contentNegotiation"]
@@ -35,6 +36,7 @@ ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-contentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor"}
 kompress = { module = "dev.karmakrafts.kompress:kompress-core", version.ref = "kompress" }
+svg4kt = { module = "dev.jamesyox:svg4kt", version.ref = "svg4kt" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

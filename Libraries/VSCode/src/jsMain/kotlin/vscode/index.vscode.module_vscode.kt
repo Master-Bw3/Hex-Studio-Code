@@ -5,17 +5,6 @@ package vscode
 
 import kotlin.js.*
 import org.khronos.webgl.*
-import org.w3c.dom.*
-import org.w3c.dom.events.*
-import org.w3c.dom.parsing.*
-import org.w3c.dom.svg.*
-import org.w3c.dom.url.*
-import org.w3c.fetch.*
-import org.w3c.files.*
-import org.w3c.notifications.*
-import org.w3c.performance.*
-import org.w3c.workers.*
-import org.w3c.xhr.*
 import Thenable
 import kotlinx.js.JsPlainObject
 import tsstdlib.Readonly
@@ -2291,6 +2280,7 @@ external interface UriHandler {
     fun handleUri(uri: Uri): dynamic /* Unit? | Thenable<Unit?>? */
 }
 
+@JsPlainObject
 external interface TreeViewOptions<T> {
     var treeDataProvider: TreeDataProvider<T>
     var showCollapseAll: Boolean?
@@ -2313,7 +2303,8 @@ external interface TreeViewVisibilityChangeEvent {
     var visible: Boolean
 }
 
-external interface `T$40` {
+@JsPlainObject
+external interface RevealOptions {
     var select: Boolean?
         get() = definedExternally
         set(value) = definedExternally
@@ -2341,7 +2332,7 @@ external interface TreeView<T> : Disposable {
     var description: String?
         get() = definedExternally
         set(value) = definedExternally
-    fun reveal(element: T, options: `T$40` = definedExternally): Thenable<Unit>
+    fun reveal(element: T, options: RevealOptions = definedExternally): Thenable<Unit>
 }
 
 external interface TreeDataProvider<T> {
@@ -2349,7 +2340,7 @@ external interface TreeDataProvider<T> {
         get() = definedExternally
         set(value) = definedExternally
     fun getTreeItem(element: T): dynamic /* TreeItem | Thenable<TreeItem> */
-    fun getChildren(element: T = definedExternally): dynamic /* Array<T>? | Thenable<Array<T>?>? */
+    fun getChildren(element: T): dynamic /* Array<T>? | Thenable<Array<T>?>? */
     val getParent: ((element: T) -> dynamic)?
     val resolveTreeItem: ((item: TreeItem, element: T, token: CancellationToken) -> dynamic)?
 }
@@ -2374,6 +2365,7 @@ external open class TreeItem {
     open var collapsibleState: TreeItemCollapsibleState
     open var contextValue: String
     open var accessibilityInformation: AccessibilityInformation
+    open var checkboxState: TreeItemCheckboxState
     constructor(label: String, collapsibleState: TreeItemCollapsibleState = definedExternally)
     constructor(label: String)
     constructor(label: TreeItemLabel, collapsibleState: TreeItemCollapsibleState = definedExternally)
@@ -2386,6 +2378,11 @@ external enum class TreeItemCollapsibleState {
     None /* = 0 */,
     Collapsed /* = 1 */,
     Expanded /* = 2 */
+}
+
+external enum class TreeItemCheckboxState {
+    Unchecked,
+    Checked
 }
 
 external interface TreeItemLabel {

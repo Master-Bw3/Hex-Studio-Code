@@ -30,6 +30,8 @@ public external class HexPattern(public val startDir: HexDir, public val angles:
 
     public fun toShorthand(): String
 
+    public fun positions(start: HexCoord = definedExternally): Generator<HexCoord, Any, Any>
+
     override fun toString(): String
 }
 
@@ -145,3 +147,21 @@ public external object PATTERN_TYPES {
 public external val PATTERN_TYPES_VALUES: Array<NamedResolvedPatternType>
 
 public external val DEFAULT_PATTERN_TYPE: NamedResolvedPatternType
+
+@JsPlainObject
+public external interface PxToCoordOptions {
+    public val px: Array<Double>
+    public val size: Double
+    public val offset: Array<Double>
+}
+
+public external fun pxToCoord(options: PxToCoordOptions): HexCoord
+
+@JsPlainObject
+public external interface CoordToPxOptions {
+    public val coord: HexCoord
+    public val size: Double
+    public val offset: Array<Double>
+}
+
+public external fun coordToPx(options: CoordToPxOptions): Array<Double>

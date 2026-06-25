@@ -9,7 +9,6 @@ import hextools.renderer.MousePos
 import hextools.renderer.RenderParams
 import hextools.renderer.ResolvedPattern
 import io.github.master_bw3.kendec.Endec
-import js.iterable.toArray
 import js.iterable.toList
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -20,7 +19,6 @@ import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.KeyboardEvent
-import org.w3c.dom.events.WheelEvent
 import shared.BackendToHexGridMsg
 import shared.HexGridToBackendMsg
 import shared.HexGridSyncedState
@@ -64,6 +62,7 @@ object HexGridWebView :
         val targetElement = document.getElementById("target") as? HTMLElement ?: return
         targetElement.innerHTML = ""
         val canvas = document.create.canvas {
+            attributes["data-vscode-context"] = "{\"preventDefaultContextMenuItems\": true}"
         }.style {
             width = 100.vw
             height = 100.vh
@@ -85,35 +84,50 @@ object HexGridWebView :
                 arrayOf()
             )
         )
-//        val initialPatterns = stateToResolvedPatterns(syncedState)
-//        hexGrid.setPatterns(initialPatterns, false)
+        val initialPatterns = stateToResolvedPatterns(syncedState)
+        hexGrid.setPatterns(initialPatterns, false)
 
         // set up event handlers
         var mouseX = 0.0
         var mouseY = 0.0
         var mouseDown = false
 
-        canvas.onpointerdown = {
-            if (it.buttons == 2.toShort()) it.preventDefault()
-
-            mouseDown = true
-            if (!it.ctrlKey) {
-                hexGrid.mouseClicked(MousePos(mouseX, mouseY))
+        canvas.onpointerdown = { event ->
+            if (event.buttons == 2.toShort()) {
+                event.preventDefault()
+            } else {
+                val primaryMouseButtonDown = (event.buttons.toInt() and 1) != 0
+                console.log(primaryMouseButtonDown)
+                if (primaryMouseButtonDown) {
+                    mouseDown = true
+                    hexGrid.mouseClicked(MousePos(mouseX, mouseY))
+                    val selectedPattern = hexGrid.selectPattern(arrayOf(mouseX, mouseY))
+                    val index = selectedPattern?.let { hexGrid.getPatterns().indexOf(it) }
+                    if (selectedPattern != null) sendMessage(HexGridToBackendMsg.SelectPatternMsg(index))
+                }
             }
         }
-        canvas.onpointerup = {
-            if (it.buttons == 2.toShort()) it.preventDefault()
+        canvas.onpointerup = { event ->
+            if (event.buttons == 2.toShort()) event.preventDefault()
 
             mouseDown = false
             hexGrid.mouseReleased(MousePos(mouseX, mouseY))
         }
-        canvas.onpointermove = {
+        canvas.onpointermove = { event ->
             val prevMouseX = mouseX
             val prevMouseY = mouseY
-            mouseX = it.offsetX
-            mouseY = it.offsetY
+            mouseX = event.offsetX
+            mouseY = event.offsetY
+
+            val primaryMouseButtonDown = (event.buttons.toInt() and 1) != 0
+            if (primaryMouseButtonDown && !mouseDown) {
+                mouseDown = true
+                hexGrid.mouseClicked(MousePos(mouseX, mouseY))
+            }
+
             val mousePos = MousePos(mouseX, mouseY)
-            if (mouseDown && it.ctrlKey) {
+            val middleMouseDown = (event.buttons.toInt() and 4) != 0
+            if (middleMouseDown) {
                 hexGrid.pan(arrayOf(mouseX - prevMouseX, mouseY - prevMouseY))
             } else if (mouseDown) {
                 hexGrid.mouseDragged(mousePos)
@@ -127,7 +141,6 @@ object HexGridWebView :
         }
 
         canvas.onwheel = handler@{ event ->
-            if (!event.ctrlKey) return@handler Unit
             event.preventDefault()
 
             val offset = hexGrid.coordsOffset.map { it * settings.guiScale }
@@ -143,20 +156,27 @@ object HexGridWebView :
             settings.guiScale *= zoomFactor
         }
 
-        document.addEventListener("keydown", {
+        document.addEventListener("keydown") { it ->
             val event = it as KeyboardEvent
 
             if (event.key == "d") {
-                val patternToRemove = hexGrid.selectPattern(arrayOf(
-                    mouseX,
-                    mouseY,
-                ))
-                if (patternToRemove !== null) {
-                    val patterns = hexGrid.getPatterns().filter { it !== patternToRemove }.toTypedArray()
-                    hexGrid.setPatterns(patterns, true)
+                val patternToRemove = hexGrid.selectPattern(
+                    arrayOf(
+                        mouseX,
+                        mouseY,
+                    )
+                )
+                if (patternToRemove !== undefined) {
+                    val patterns = hexGrid.getPatterns().toMutableList()
+                    val index = patterns.indexOf(patternToRemove)
+                    if (index != -1) {
+                        patterns.removeAt(index)
+                        hexGrid.setPatterns(patterns.toTypedArray(), true)
+                        sendMessage(HexGridToBackendMsg.PatternWasDeletedMsg(index))
+                    }
                 }
             }
-        })
+        }
 
         // render loop
         fun handleAnimationFrame(timestamp: Double) {

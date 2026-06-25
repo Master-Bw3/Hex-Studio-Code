@@ -4,9 +4,6 @@ import dev.karmakrafts.kompress.deflate.Inflater
 import hexparser.HexParser
 import hexparser.Program
 import hexparser.toPatternList
-import hextools.renderer.HexAngles
-import hextools.renderer.HexDirs
-import hextools.renderer.HexPattern
 import hexxyApi.HexxyRegistry
 import io.github.master_bw3.kendec.Endec
 import io.github.master_bw3.kendec.format.buffer.BufferDeserializer
@@ -27,26 +24,24 @@ import shared.HexGridToBackendMsg
 import vscode.CancellationToken
 import vscode.CustomTextEditorProvider
 import vscode.Disposable
-import vscode.Event
 import vscode.ExtensionContext
 import vscode.Position
 import vscode.Range
 import vscode.TextDocument
+import vscode.TreeViewOptions
 import vscode.Uri
 import vscode.WebviewPanel
 import vscode.WorkspaceEdit
 import vscode.commands.registerCommand
 import vscode.window.registerCustomEditorProvider
-import vscode.window.showErrorMessage
-import vscode.window.showInformationMessage
 import vscode.workspace.applyEdit
+import vscode.workspace.onDidChangeTextDocument
 import kotlin.io.encoding.Base64
-import kotlin.properties.Delegates.observable
-import kotlin.reflect.KProperty
 
 class HexGridEditorProvider(
     val context: ExtensionContext,
     val hexxyRegistry: HexxyRegistry,
+    val treeDataProvider: PatternsTreeViewProvider,
 ) : CustomTextEditorProvider {
     var activeEditor: HexGridEditor? = null
         private set
@@ -71,13 +66,21 @@ class HexGridEditorProvider(
         token,
         context
     ) {
+        val treeView = vscode.window.createTreeView("patterns", TreeViewOptions(treeDataProvider = treeDataProvider, canSelectMany = true))
+
+        val changeDocumentSubscription = onDidChangeTextDocument({
+            treeDataProvider.items = HexExpressionTreeItem.fromPatternList(syncedState.patterns, hexxyRegistry)
+        })
+
+        val changeViewStateSubscription = webviewPanel.onDidChangeViewState({
+            treeDataProvider.items = HexExpressionTreeItem.fromPatternList(syncedState.patterns, hexxyRegistry)
+
+            updateActiveWebviewPanel()
+        })
 
         init {
             updateActiveWebviewPanel()
-
-            webviewPanel.onDidChangeViewState({
-                updateActiveWebviewPanel()
-            })
+            treeDataProvider.items = HexExpressionTreeItem.fromPatternList(syncedState.patterns, hexxyRegistry)
         }
 
         override val sendToWebViewMsgEndec: Endec<BackendToHexGridMsg> = BackendToHexGridMsg.ENDEC
@@ -108,7 +111,8 @@ class HexGridEditorProvider(
 
         override fun handleMsgFromWebView(msg: HexGridToBackendMsg) {
             when (msg) {
-                is HexGridToBackendMsg.DummyMsg -> Unit
+                is HexGridToBackendMsg.PatternWasDeletedMsg -> Unit
+                is HexGridToBackendMsg.SelectPatternMsg -> treeDataProvider.setSelectedPatterns(treeView, listOfNotNull(msg.index))
             }
         }
 
@@ -173,7 +177,11 @@ class HexGridEditorProvider(
             if (webviewPanel == this@HexGridEditorProvider.activeEditor) {
                 this@HexGridEditorProvider.activeEditor = null
             }
+//            treeView.dispose()
+            changeDocumentSubscription.dispose()
+            changeViewStateSubscription.dispose()
         }
+
 
         fun sort() {
             sendMessage(BackendToHexGridMsg.SortMsg())
@@ -198,16 +206,16 @@ class HexGridEditorProvider(
             context: ExtensionContext,
             hexxyRegistry: Deferred<HexxyRegistry?>,
         ): Disposable {
-            val provider = HexGridEditorProvider(context, hexxyRegistry.await()!!)
+            val (patternsTreeViewProvider, treeViewDisposable) = PatternsTreeViewProvider.register(context)
+            context.subscriptions.asDynamic().push(treeViewDisposable)
+
+            val provider = HexGridEditorProvider(context, hexxyRegistry.await()!!, patternsTreeViewProvider)
 
             val sortCommand = registerCommand("hexStudioCode.sortPatterns", {
                 val editor = provider.activeEditor
                 if (editor != null) {
                     provider.activeEditor?.sort()
-                } else {
-                    showErrorMessage("Failed to sort patterns: no hex grid is in focus")
                 }
-                Unit
             })
             context.subscriptions.asDynamic().push(sortCommand)
 

@@ -20,6 +20,10 @@ repositories {
 
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xcontext-parameters")
+    }
+
     js {
         browser {
             testTask {
@@ -44,11 +48,19 @@ kotlin {
                     "commands" to listOf(
                         mapOf(
                             "command" to "hexStudioCode.sortPatterns",
-                            "title" to "Sort Patterns"
+                            "title" to "Sort Patterns",
+                            "enablement" to "activeCustomEditorId == 'hexStudioCode.hexGrid'"
                         ),
                         mapOf(
                             "command" to "hexStudioCode.hexGrid.new",
                             "title" to "Open New Hex Grid"
+                        )
+                    ),
+                    "keybindings" to listOf(
+                        mapOf(
+                            "command" to "hexStudioCode.sortPatterns",
+                            "key" to "ctrl+alt+l",
+                            "when" to "activeCustomEditorId == 'hexStudioCode.hexGrid'"
                         )
                     ),
                     "customEditors" to listOf(
@@ -63,14 +75,23 @@ kotlin {
                             "priority" to "option"
                         )
                     ),
+                    "menus" to mapOf(
+                        "webview/context" to listOf(
+                            mapOf(
+                                "command" to "hexStudioCode.sortPatterns",
+                                "when" to "activeCustomEditorId == 'hexStudioCode.hexGrid'"
+                            )
+                        )
+                    ),
                     "views" to mapOf(
                         "explorer" to listOf(
                             mapOf(
                                 "id" to "patterns",
-                                "name" to "Patterns"
+                                "name" to "Patterns",
+                                "when" to "activeCustomEditorId == 'hexStudioCode.hexGrid'"
                             )
                         )
-                    )
+                    ),
                 )
             )
             customField("engines" to mapOf("vscode" to "^${libs.versions.vscode.get()}"))
@@ -108,6 +129,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kompress)
             implementation(kotlinWrappers.js)
+            implementation(libs.svg4kt)
 
             implementation(devNpm("generate-package-json-webpack-plugin", "2.7.0"))
         }
